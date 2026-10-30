@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f2f1e9" />
+    <title>Screenlog — Your film diary</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="wordmark" href="#diary" aria-label="Screenlog home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>screenlog</span>
+      </a>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <button class="nav-link is-active" data-view="diary">Diary</button>
+        <button class="nav-link" data-view="watchlist">Watchlist</button>
+        <button class="nav-link" data-view="films">Films</button>
+      </nav>
+      <div class="top-actions">
+        <label class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.3 4.3"></path></svg>
+          <input id="search-input" type="search" placeholder="Find a film" aria-label="Find a film" />
+          <kbd>/</kbd>
+        </label>
+        <button class="add-button" id="add-film-button"><span aria-hidden="true">＋</span> Log a film</button>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <section class="main-column" aria-live="polite">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow" id="heading-eyebrow">YOUR FILM JOURNAL <span>•</span> 2026</p>
+            <h1 id="page-title">Your diary<span class="heading-period">.</span></h1>
+          </div>
+          <label class="sort-control">
+            <span>Sort by</span>
+            <select id="sort-select" aria-label="Sort films">
+              <option value="recent">Most recent</option>
+              <option value="title">Title A–Z</option>
+              <option value="rating">Highest rated</option>
+            </select>
+          </label>
+        </div>
+        <div class="filter-row" id="filter-row" aria-label="Film filters">
+          <button class="filter-chip is-selected" data-filter="all">All entries <span id="entry-count">6</span></button>
+          <button class="filter-chip" data-filter="rated">Rated</button>
+          <button class="filter-chip" data-filter="reviewed">With notes</button>
+        </div>
+        <div class="film-grid" id="film-grid"></div>
+        <div class="empty-state" id="empty-state" hidden>
+          <span class="empty-icon" aria-hidden="true">◌</span>
+          <h2>No films here yet</h2>
+          <p>Try another search, or add a film to your diary.</p>
+          <button class="text-action" id="empty-add-button">Log a film <span aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="month-panel">
+          <div class="sidebar-heading">
+            <div><p class="eyebrow">YOUR OCTOBER</p><h2>A month in film</h2></div>
+            <span class="month-stamp">10<span>/</span>26</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-item"><strong id="watched-count">06</strong><span>films watched</span></div>
+            <div class="stat-item"><strong id="average-rating">★★★★<i>½</i></strong><span>your average</span></div>
+          </div>
+          <div class="week-strip" aria-label="Films logged this week">
+            <span><i></i><b>M</b></span><span><i></i><b>T</b></span><span class="has-film"><i></i><b>W</b></span><span><i></i><b>T</b></span><span class="has-film today"><i></i><b>F</b></span><span><i></i><b>S</b></span><span><i></i><b>S</b></span>
+          </div>
+        </section>
+
+        <section class="watchlist-panel">
+          <div class="sidebar-heading compact"><div><p class="eyebrow">UP NEXT</p><h2>On your list</h2></div><button class="icon-button" id="watchlist-shortcut" aria-label="Open watchlist" title="Open watchlist">↗</button></div>
+          <div id="watchlist-preview" class="watchlist-preview"></div>
+          <button class="view-all-button" data-view="watchlist">View watchlist <span aria-hidden="true">→</span></button>
+        </section>
+
+        <div class="sidebar-note"><span class="note-mark" aria-hidden="true">✳</span><p>A good film stays with you.<br /><span>Write down what it left behind.</span></p></div>
+      </aside>
+    </main>
+
+    <dialog class="film-dialog" id="film-dialog" aria-labelledby="dialog-title">
+      <button class="dialog-close icon-button" id="dialog-close" aria-label="Close dialog">×</button>
+      <div id="dialog-content"></div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
