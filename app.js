@@ -130,7 +130,8 @@ function render() {
   });
   document.querySelector("#monthly-watched-count").textContent = String(monthEntries.length).padStart(2, "0");
   document.querySelector("#month-eyebrow").textContent = `YOUR ${new Intl.DateTimeFormat("en", { month: "long" }).format(calendarDate).toUpperCase()}`;
-  document.querySelector("#month-stamp").textContent = calendarDate.getFullYear();
+  const daysInMonth = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 0).getDate();
+  document.querySelector("#month-stamp").innerHTML = `${monthEntries.length}<span>/</span>${daysInMonth}`;
   const ratings = Object.values(state.watched).map((entry) => entry.rating).filter(Boolean);
   const average = ratings.length ? Math.round((ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length) * 2) / 2 : 0;
   document.querySelector("#average-rating").innerHTML = average ? `${"★".repeat(Math.floor(average))}<i>${average % 1 ? "½" : ""}</i>` : "—";
@@ -179,8 +180,9 @@ function renderCalendar() {
     for (let index = 0; index < cells.length; index += 7) {
       weeks.push(`<div class="year-calendar-week">${cells.slice(index, index + 7).join("")}</div>`);
     }
+    const watchedCount = monthEntriesFor(year, month).length;
     return `<section class="year-calendar-month" aria-label="${monthTitle} ${year}">
-      <h3>${monthTitle}</h3>
+      <h3>${monthTitle}<span class="year-calendar-month-count">${watchedCount} ${watchedCount === 1 ? "movie" : "movies"}</span></h3>
       <div class="year-calendar-weekdays">${weekdays.map((day) => `<span>${day}</span>`).join("")}</div>
       <div class="year-calendar-dates">${weeks.join("")}</div>
     </section>`;
