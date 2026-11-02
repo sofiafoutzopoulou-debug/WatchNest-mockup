@@ -19,6 +19,7 @@
       </a>
       <nav class="primary-nav" aria-label="Main navigation">
         <button class="nav-link is-active" data-view="diary">Diary</button>
+        <button class="nav-link" data-view="calendar">Calendar</button>
         <button class="nav-link" data-view="watchlist">Watchlist</button>
         <button class="nav-link" data-view="films">Films</button>
       </nav>
@@ -53,6 +54,17 @@
           <button class="filter-chip" data-filter="rated">Rated</button>
           <button class="filter-chip" data-filter="reviewed">With notes</button>
         </div>
+        <section class="calendar-view" id="calendar-view" aria-label="Film diary calendar" hidden>
+          <div class="calendar-toolbar">
+            <div><p class="eyebrow">YOUR FILM DIARY</p><h2 id="calendar-month-title"></h2></div>
+            <div class="calendar-navigation">
+              <button class="icon-button" data-calendar-year-offset="-1" aria-label="Previous year">←</button>
+              <button class="icon-button" data-calendar-year-offset="1" aria-label="Next year">→</button>
+            </div>
+          </div>
+          <p class="calendar-summary" id="calendar-summary"></p>
+          <div class="year-calendar" id="calendar-grid" aria-labelledby="calendar-month-title"></div>
+        </section>
         <div class="film-grid" id="film-grid"></div>
         <div class="empty-state" id="empty-state" hidden>
           <span class="empty-icon" aria-hidden="true">◌</span>
@@ -65,22 +77,25 @@
       <aside class="sidebar">
         <section class="month-panel">
           <div class="sidebar-heading">
-            <div><p class="eyebrow">YOUR OCTOBER</p><h2>A month in film</h2></div>
-            <span class="month-stamp">10<span>/</span>26</span>
+            <div><p class="eyebrow" id="month-eyebrow">YOUR OCTOBER</p><h2>A month in film</h2></div>
+            <span class="month-stamp" id="month-stamp">2026</span>
           </div>
           <div class="stat-grid">
-            <div class="stat-item"><strong id="watched-count">06</strong><span>films watched</span></div>
+            <div class="stat-item"><strong id="monthly-watched-count">06</strong><span>films watched</span></div>
             <div class="stat-item"><strong id="average-rating">★★★★<i>½</i></strong><span>your average</span></div>
           </div>
-          <div class="week-strip" aria-label="Films logged this week">
-            <span><i></i><b>M</b></span><span><i></i><b>T</b></span><span class="has-film"><i></i><b>W</b></span><span><i></i><b>T</b></span><span class="has-film today"><i></i><b>F</b></span><span><i></i><b>S</b></span><span><i></i><b>S</b></span>
-          </div>
+          <button class="view-all-button month-calendar-link" data-view="calendar">Open film calendar <span aria-hidden="true">→</span></button>
         </section>
 
         <section class="watchlist-panel">
           <div class="sidebar-heading compact"><div><p class="eyebrow">UP NEXT</p><h2>On your list</h2></div><button class="icon-button" id="watchlist-shortcut" aria-label="Open watchlist" title="Open watchlist">↗</button></div>
           <div id="watchlist-preview" class="watchlist-preview"></div>
           <button class="view-all-button" data-view="watchlist">View watchlist <span aria-hidden="true">→</span></button>
+        </section>
+
+        <section class="recommendations-panel" aria-labelledby="recommendations-title">
+          <div class="sidebar-heading compact"><div><p class="eyebrow">A FEW GOOD NEXT FILMS</p><h2 id="recommendations-title">Picked for you</h2></div></div>
+          <div id="recommendations-list" class="recommendations-list"></div>
         </section>
 
         <div class="sidebar-note"><span class="note-mark" aria-hidden="true">✳</span><p>A good film stays with you.<br /><span>Write down what it left behind.</span></p></div>

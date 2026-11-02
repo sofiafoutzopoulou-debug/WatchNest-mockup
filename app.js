@@ -27,10 +27,18 @@ const seedState = {
 
 const storageKey = "screenlog-state-v1";
 let state = loadState();
-let currentView = "diary";
+let currentView = "calendar";
 let currentFilter = "all";
 let searchTerm = "";
 let sortMode = "recent";
+const latestWatchedDate = Object.values(state.watched)
+  .map((entry) => entry.date)
+  .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date || ""))
+  .sort()
+  .at(-1);
+let calendarDate = latestWatchedDate
+  ? new Date(Number(latestWatchedDate.slice(0, 4)), Number(latestWatchedDate.slice(5, 7)) - 1, 1)
+  : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let activeFilmId = null;
 let draftRating = 0;
 let toastTimeout;
@@ -102,27 +110,135 @@ function renderCard(film, index) {
 }
 
 function render() {
-  const titles = { diary: "Your diary", watchlist: "Your watchlist", films: "Films" };
-  const eyebrow = { diary: "YOUR FILM JOURNAL", watchlist: "THE ONES TO COME", films: "A LITTLE INSPIRATION" };
+  const titles = { diary: "Your diary", calendar: "Your calendar", watchlist: "Your watchlist", films: "Films" };
+  const eyebrow = { diary: "YOUR FILM JOURNAL", calendar: "WATCHED ONE DAY AT A TIME", watchlist: "THE ONES TO COME", films: "A LITTLE INSPIRATION" };
   document.querySelector("#page-title").innerHTML = `${titles[currentView]}<span class="heading-period">.</span>`;
-  document.querySelector("#heading-eyebrow").innerHTML = `${eyebrow[currentView]} <span>•</span> 2026`;
+  document.querySelector("#heading-eyebrow").innerHTML = `${eyebrow[currentView]} <span>•</span> ${calendarDate.getFullYear()}`;
   document.querySelectorAll(".nav-link").forEach((button) => button.classList.toggle("is-active", button.dataset.view === currentView));
+  document.querySelector(".page-shell").classList.toggle("is-year-calendar", currentView === "calendar");
   document.querySelector("#filter-row").hidden = currentView !== "diary";
+  document.querySelector(".sort-control").hidden = currentView === "calendar";
+  document.querySelector("#calendar-view").hidden = currentView !== "calendar";
+  grid.hidden = currentView === "calendar";
   const visible = visibleFilms();
   grid.innerHTML = visible.map(renderCard).join("");
-  emptyState.hidden = visible.length > 0;
+  emptyState.hidden = currentView === "calendar" || visible.length > 0;
   document.querySelector("#entry-count").textContent = Object.keys(state.watched).length;
-  document.querySelector("#watched-count").textContent = String(Object.keys(state.watched).length).padStart(2, "0");
+  const monthEntries = Object.values(state.watched).filter((entry) => {
+    const [year, month] = (entry.date || "").split("-").map(Number);
+    return year === calendarDate.getFullYear() && month === calendarDate.getMonth() + 1;
+  });
+  document.querySelector("#monthly-watched-count").textContent = String(monthEntries.length).padStart(2, "0");
+  document.querySelector("#month-eyebrow").textContent = `YOUR ${new Intl.DateTimeFormat("en", { month: "long" }).format(calendarDate).toUpperCase()}`;
+  document.querySelector("#month-stamp").textContent = calendarDate.getFullYear();
   const ratings = Object.values(state.watched).map((entry) => entry.rating).filter(Boolean);
   const average = ratings.length ? Math.round((ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length) * 2) / 2 : 0;
   document.querySelector("#average-rating").innerHTML = average ? `${"★".repeat(Math.floor(average))}<i>${average % 1 ? "½" : ""}</i>` : "—";
+  renderCalendar();
   renderWatchlistPreview();
+  renderRecommendations();
+}
+
+function renderCalendar() {
+  const year = calendarDate.getFullYear();
+  const filmsByDay = new Map();
+  films.forEach((film) => {
+    const entry = state.watched[film.id];
+    if (!entry || !entry.date) return;
+    if (searchTerm && !`${film.title} ${film.director} ${film.genre} ${film.year}`.toLowerCase().includes(searchTerm.toLowerCase())) return;
+    const dayFilms = filmsByDay.get(entry.date) || [];
+    dayFilms.push(film);
+    filmsByDay.set(entry.date, dayFilms);
+  });
+
+  document.querySelector("#calendar-month-title").textContent = String(year);
+  const watchedThisYear = Object.values(state.watched).filter((entry) => entry.date?.startsWith(`${year}-`)).length;
+  document.querySelector("#calendar-summary").textContent = `${watchedThisYear} ${watchedThisYear === 1 ? "film" : "films"} watched this year`;
+  const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const months = Array.from({ length: 12 }, (_, month) => {
+    const monthDate = new Date(year, month, 1);
+    const monthTitle = new Intl.DateTimeFormat("en", { month: "long" }).format(monthDate);
+    const firstWeekday = monthDate.getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const cells = [];
+    for (let index = 0; index < firstWeekday; index += 1) {
+      cells.push('<div class="year-calendar-day is-empty" aria-hidden="true"></div>');
+    }
+    for (let day = 1; day <= daysInMonth; day += 1) {
+      const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const dayFilms = filmsByDay.get(dateKey) || [];
+      const filmButtons = dayFilms.map((film) => `<button class="year-calendar-film" data-open-film="${film.id}" title="${escapeHtml(film.title)}">${escapeHtml(film.title)}</button>`).join("");
+      cells.push(`<div class="year-calendar-day${dayFilms.length ? " has-films" : ""}" aria-label="${monthTitle} ${day}${dayFilms.length ? `, ${dayFilms.length} ${dayFilms.length === 1 ? "film" : "films"} watched` : ""}">
+        <span>${day}</span>${filmButtons}
+      </div>`);
+    }
+    while (cells.length % 7 !== 0) {
+      cells.push('<div class="year-calendar-day is-empty" aria-hidden="true"></div>');
+    }
+    const weeks = [];
+    for (let index = 0; index < cells.length; index += 7) {
+      weeks.push(`<div class="year-calendar-week">${cells.slice(index, index + 7).join("")}</div>`);
+    }
+    return `<section class="year-calendar-month" aria-label="${monthTitle} ${year}">
+      <h3>${monthTitle}</h3>
+      <div class="year-calendar-weekdays">${weekdays.map((day) => `<span>${day}</span>`).join("")}</div>
+      <div class="year-calendar-dates">${weeks.join("")}</div>
+    </section>`;
+  });
+  document.querySelector("#calendar-grid").innerHTML = months.join("");
+}
+
+function monthEntriesFor(year, month) {
+  return Object.values(state.watched).filter((entry) => {
+    const [entryYear, entryMonth] = (entry.date || "").split("-").map(Number);
+    return entryYear === year && entryMonth === month + 1;
+  });
 }
 
 function renderWatchlistPreview() {
   const preview = films.filter((film) => state.watchlist.includes(film.id)).slice(0, 3);
   const target = document.querySelector("#watchlist-preview");
   target.innerHTML = preview.length ? preview.map((film) => `<div class="preview-row"><img src="${imageUrl(film.image, 100)}" alt="" loading="lazy" /><div class="preview-copy"><strong>${escapeHtml(film.title)}</strong><span>${film.year} · ${escapeHtml(film.genre)}</span></div><button class="preview-remove" data-toggle-watchlist="${film.id}" aria-label="Remove ${escapeHtml(film.title)} from watchlist">×</button></div>`).join("") : '<p class="card-director">Your watchlist is clear. Add a film for later.</p>';
+}
+
+function getRecommendations() {
+  const candidates = new Map();
+  const watchedFilms = films
+    .filter((film) => state.watched[film.id])
+    .map((film) => ({ film, entry: state.watched[film.id] }));
+
+  watchedFilms.forEach(({ film: watchedFilm, entry }) => {
+    films.forEach((candidate) => {
+      if (state.watched[candidate.id] || candidate.genre !== watchedFilm.genre) return;
+      const recommendation = candidates.get(candidate.id) || { film: candidate, matches: 0, score: 0, source: null };
+      recommendation.matches += 1;
+      recommendation.score += entry.rating || 0;
+      if (!recommendation.source || (entry.rating || 0) > (recommendation.source.entry.rating || 0)) {
+        recommendation.source = { film: watchedFilm, entry };
+      }
+      candidates.set(candidate.id, recommendation);
+    });
+  });
+
+  return [...candidates.values()]
+    .sort((a, b) => b.matches - a.matches || b.score - a.score || a.film.title.localeCompare(b.film.title))
+    .slice(0, 3);
+}
+
+function renderRecommendations() {
+  const target = document.querySelector("#recommendations-list");
+  const recommendations = getRecommendations();
+  target.innerHTML = recommendations.length
+    ? recommendations.map(({ film, source }) => `<article class="recommendation-row">
+        <img src="${imageUrl(film.image, 120)}" alt="" loading="lazy" />
+        <div class="recommendation-copy" data-open-film="${film.id}" tabindex="0" role="button" aria-label="Because you watched ${escapeHtml(source.film.title)}, see ${escapeHtml(film.title)}">
+          <span>Because you watched</span>
+          <strong>${escapeHtml(source.film.title)}</strong>
+          <span class="recommendation-pick">Try ${escapeHtml(film.title)} <span aria-hidden="true">↗</span></span>
+        </div>
+        <button class="recommendation-add" data-toggle-watchlist="${film.id}" aria-label="Add ${escapeHtml(film.title)} to watchlist" title="Add to watchlist">+</button>
+      </article>`).join("")
+    : '<p class="recommendation-empty">Log a few films to get recommendations based on what you watch.</p>';
 }
 
 function showToast(message) {
@@ -175,6 +291,12 @@ function openAddFilmDialog() {
 }
 
 document.addEventListener("click", (event) => {
+  const calendarButton = event.target.closest("[data-calendar-year-offset]");
+  if (calendarButton) {
+    calendarDate.setFullYear(calendarDate.getFullYear() + Number(calendarButton.dataset.calendarYearOffset));
+    render();
+    return;
+  }
   const viewButton = event.target.closest("[data-view]");
   if (viewButton) {
     currentView = viewButton.dataset.view;
@@ -228,7 +350,12 @@ document.addEventListener("submit", (event) => {
   if (event.target.id === "film-form") {
     event.preventDefault();
     const formData = new FormData(event.target);
-    state.watched[activeFilmId] = { rating: draftRating, date: formData.get("date"), review: formData.get("review").trim() };
+    const watchedDate = formData.get("date");
+    state.watched[activeFilmId] = { rating: draftRating, date: watchedDate, review: formData.get("review").trim() };
+    if (/^\d{4}-\d{2}-\d{2}$/.test(watchedDate)) {
+      const [year, month] = watchedDate.split("-").map(Number);
+      calendarDate = new Date(year, month - 1, 1);
+    }
     state.watchlist = state.watchlist.filter((id) => id !== activeFilmId);
     persist();
     dialog.close();
@@ -252,7 +379,7 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     document.querySelector("#search-input").focus();
   }
-  if (event.key === "Enter" && event.target.matches("[data-open-film]")) renderFilmDialog(event.target.dataset.openFilm);
+  if (event.key === "Enter" && event.target.matches(".poster-wrap[data-open-film]")) renderFilmDialog(event.target.dataset.openFilm);
 });
 
 render();
