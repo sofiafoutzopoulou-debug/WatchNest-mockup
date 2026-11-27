@@ -12,6 +12,38 @@
     <script src="app.js?v=monthly-film-counts" defer></script>
   </head>
   <body>
+    <main class="auth-screen" id="auth-screen">
+      <section class="auth-card" aria-labelledby="auth-title">
+        <a class="wordmark auth-wordmark" href="#" aria-label="WatchNest home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>WatchNest</span>
+        </a>
+        <p class="eyebrow">YOUR FILM JOURNAL</p>
+        <h1 id="auth-title">A little space for your film life<span class="heading-period">.</span></h1>
+        <p class="auth-intro">Sign in or create an account. Already have an account? Log in with your personal username and password.</p>
+        <div class="auth-tabs" role="tablist" aria-label="Account options">
+          <button class="auth-tab is-active" type="button" role="tab" aria-selected="true" data-auth-mode="login">Log in</button>
+          <button class="auth-tab" type="button" role="tab" aria-selected="false" data-auth-mode="register">Create account</button>
+        </div>
+        <form class="auth-form" id="auth-form">
+          <label>Username
+            <input name="username" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9._-]+" placeholder="Your username" required />
+          </label>
+          <label>Password
+            <input name="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required />
+          </label>
+          <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+          <button class="auth-submit" id="auth-submit" type="submit">Log in <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-footnote">This prototype stores accounts and diary entries only in this browser; it is not a secure online account.</p>
+      </section>
+      <div class="auth-aside" aria-hidden="true">
+        <span class="auth-aside-mark">✳</span>
+        <p>Keep the films.<br />Keep what they left behind.</p>
+        <span class="auth-aside-caption">A QUIETER KIND OF WATCHLIST</span>
+      </div>
+    </main>
+    <div class="app-shell" id="app-shell" hidden>
     <header class="topbar">
       <a class="wordmark" href="#diary" aria-label="WatchNest home">
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -29,6 +61,8 @@
           <input id="search-input" type="search" placeholder="Find a film" aria-label="Find a film" />
           <kbd>/</kbd>
         </label>
+        <span class="account-name" id="account-name"></span>
+        <button class="sign-out-button" id="sign-out-button" type="button">Sign out</button>
         <button class="add-button" id="add-film-button"><span aria-hidden="true">＋</span> Log a film</button>
       </div>
     </header>
@@ -107,5 +141,6 @@
       <div id="dialog-content"></div>
     </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
   </body>
 </html>

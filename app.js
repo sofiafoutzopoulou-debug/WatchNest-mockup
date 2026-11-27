@@ -25,30 +25,39 @@ const seedState = {
   watchlist: ["portrait-of-a-lady-on-fire", "dune-two", "the-fall"]
 };
 
-const storageKey = "screenlog-state-v1";
+const accountsStorageKey = "watchnest-accounts-v1";
+const authSessionKey = "watchnest-session-user-v1";
+let storageKey = "screenlog-state-v1";
 let state = loadState();
 let currentView = "calendar";
 let currentFilter = "all";
 let searchTerm = "";
 let sortMode = "recent";
-const latestWatchedDate = Object.values(state.watched)
-  .map((entry) => entry.date)
-  .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date || ""))
-  .sort()
-  .at(-1);
-let calendarDate = latestWatchedDate
-  ? new Date(Number(latestWatchedDate.slice(0, 4)), Number(latestWatchedDate.slice(5, 7)) - 1, 1)
-  : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let calendarDate = getLatestWatchedMonth();
 let activeFilmId = null;
 let draftRating = 0;
 let toastTimeout;
+let authMode = "login";
 
 const grid = document.querySelector("#film-grid");
 const emptyState = document.querySelector("#empty-state");
 const dialog = document.querySelector("#film-dialog");
 const dialogContent = document.querySelector("#dialog-content");
 const toast = document.querySelector("#toast");
+const authScreen = document.querySelector("#auth-screen");
+const appShell = document.querySelector("#app-shell");
 const imageUrl = (image, width = 520) => `https://images.unsplash.com/${image}?auto=format&fit=crop&w=${width}&q=85`;
+
+function getLatestWatchedMonth() {
+  const latestWatchedDate = Object.values(state.watched)
+    .map((entry) => entry.date)
+    .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date || ""))
+    .sort()
+    .at(-1);
+  return latestWatchedDate
+    ? new Date(Number(latestWatchedDate.slice(0, 4)), Number(latestWatchedDate.slice(5, 7)) - 1, 1)
+    : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+}
 
 function loadState() {
   try {
@@ -250,6 +259,90 @@ function showToast(message) {
   toastTimeout = setTimeout(() => toast.classList.remove("is-visible"), 2200);
 }
 
+function readAccounts() {
+  const stored = localStorage.getItem(accountsStorageKey);
+  if (!stored) return {};
+  const accounts = JSON.parse(stored);
+  if (!accounts || typeof accounts !== "object" || Array.isArray(accounts)) throw new Error("Saved account data is invalid.");
+  return accounts;
+}
+
+function passwordHash(password, saltHex) {
+  const salt = Uint8Array.from(saltHex.match(/.{2}/g), (byte) => Number.parseInt(byte, 16));
+  return crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"])
+    .then((key) => crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 120000, hash: "SHA-256" }, key, 256))
+    .then((bits) => [...new Uint8Array(bits)].map((byte) => byte.toString(16).padStart(2, "0")).join(""));
+}
+
+function hashesMatch(first, second) {
+  if (first.length !== second.length) return false;
+  let difference = 0;
+  for (let index = 0; index < first.length; index += 1) difference |= first.charCodeAt(index) ^ second.charCodeAt(index);
+  return difference === 0;
+}
+
+function enterApp(username) {
+  sessionStorage.setItem(authSessionKey, username);
+  storageKey = `screenlog-state-v1:${username}`;
+  state = loadState();
+  calendarDate = getLatestWatchedMonth();
+  document.querySelector("#account-name").textContent = username;
+  authScreen.hidden = true;
+  appShell.hidden = false;
+  render();
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const registering = mode === "register";
+  document.querySelector("#auth-title").innerHTML = registering
+    ? `Make a little room for your films<span class="heading-period">.</span>`
+    : `A little space for your film life<span class="heading-period">.</span>`;
+  document.querySelector("#auth-submit").innerHTML = `${registering ? "Create account" : "Log in"} <span aria-hidden="true">→</span>`;
+  document.querySelector("#auth-form [name='password']").autocomplete = registering ? "new-password" : "current-password";
+  document.querySelector("#auth-message").textContent = "";
+  document.querySelectorAll("[data-auth-mode]").forEach((button) => {
+    const active = button.dataset.authMode === mode;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
+}
+
+async function handleAuthSubmit(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const username = new FormData(form).get("username").trim().toLowerCase();
+  const password = new FormData(form).get("password");
+  const message = document.querySelector("#auth-message");
+  message.textContent = "";
+
+  try {
+    const accounts = readAccounts();
+    if (authMode === "register") {
+      if (accounts[username]) {
+        message.textContent = "That username already has an account here. Log in instead.";
+        return;
+      }
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const saltHex = [...salt].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+      accounts[username] = { salt: saltHex, passwordHash: await passwordHash(password, saltHex) };
+      localStorage.setItem(accountsStorageKey, JSON.stringify(accounts));
+    } else {
+      const account = accounts[username];
+      if (!account || !hashesMatch(await passwordHash(password, account.salt), account.passwordHash)) {
+        message.textContent = "That username and password combination wasn’t recognized.";
+        return;
+      }
+    }
+    enterApp(username);
+  } catch (error) {
+    message.textContent = error instanceof DOMException && error.name === "QuotaExceededError"
+      ? "There isn’t enough browser storage to create this account."
+      : "Account access isn’t available in this browser. Try a modern browser on localhost.";
+    console.error("WatchNest account access failed:", error);
+  }
+}
+
 function toggleWatchlist(id) {
   const film = films.find((item) => item.id === id);
   if (state.watchlist.includes(id)) {
@@ -376,6 +469,13 @@ document.querySelector("#sort-select").addEventListener("change", (event) => {
 });
 document.querySelector("#dialog-close").addEventListener("click", () => dialog.close());
 document.querySelector(".search-box").addEventListener("click", () => document.querySelector("#search-input").focus());
+document.querySelector("#auth-form").addEventListener("submit", handleAuthSubmit);
+document.querySelectorAll("[data-auth-mode]").forEach((button) => button.addEventListener("click", () => setAuthMode(button.dataset.authMode)));
+document.querySelector("#sign-out-button").addEventListener("click", () => {
+  sessionStorage.removeItem(authSessionKey);
+  appShell.hidden = true;
+  authScreen.hidden = false;
+});
 document.addEventListener("keydown", (event) => {
   if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
     event.preventDefault();
@@ -384,4 +484,9 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && event.target.matches(".poster-wrap[data-open-film]")) renderFilmDialog(event.target.dataset.openFilm);
 });
 
-render();
+try {
+  const sessionUsername = sessionStorage.getItem(authSessionKey);
+  if (sessionUsername && readAccounts()[sessionUsername]) enterApp(sessionUsername);
+} catch (error) {
+  console.error("WatchNest could not restore the browser session:", error);
+}
