@@ -97,6 +97,7 @@ const seedState = {
 
 const accountsStorageKey = "watchnest-accounts-v1";
 const authSessionKey = "watchnest-session-user-v1";
+const lastUsernameStorageKey = "watchnest-last-username-v1";
 let storageKey = "screenlog-state-v1";
 let state = loadState();
 let currentView = "calendar";
@@ -397,6 +398,12 @@ function hashesMatch(first, second) {
 
 function enterApp(username) {
   sessionStorage.setItem(authSessionKey, username);
+  try {
+    localStorage.setItem(lastUsernameStorageKey, username);
+  } catch (error) {
+    console.error("WatchNest could not remember the username in this browser:", error);
+    showToast("Your username could not be remembered in this browser.");
+  }
   storageKey = `screenlog-state-v1:${username}`;
   state = loadState();
   calendarDate = getLatestWatchedMonth();
@@ -601,6 +608,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 try {
+  document.querySelector("#auth-form [name='username']").value = localStorage.getItem(lastUsernameStorageKey) || "";
   const sessionUsername = sessionStorage.getItem(authSessionKey);
   if (sessionUsername && readAccounts()[sessionUsername]) enterApp(sessionUsername);
 } catch (error) {
