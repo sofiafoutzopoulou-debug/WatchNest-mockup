@@ -19,6 +19,10 @@ This app lets users:
 - Diary view with searchable film entries
 - Rating system using star-based scoring
 - Personal review notes for each watched film
+- Brief, linked critic-review paraphrases beneath film cards
+- Embedded trailer player in every film's detail dialog
+- Principal cast list in film details, linked to actor biographies on Wikipedia
+- Original illustrated cover art for every catalog film
 - Calendar-style overview of films by date
 - Watchlist management for upcoming titles
 - Recommendation panel based on viewing history
@@ -29,6 +33,7 @@ This app lets users:
 - `index.html` — app layout and content structure
 - `styles.css` — visual styling and responsive design
 - `app.js` — app logic, film data, rendering, filtering, and interactions
+- `covers/` — original SVG cover illustrations for the film catalog
 
 ## Run locally
 

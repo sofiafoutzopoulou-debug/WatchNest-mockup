@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="mountain-sky" x2="0" y2="1"><stop stop-color="#f1c7bb"/><stop offset=".58" stop-color="#c78287"/><stop offset="1" stop-color="#543e5f"/></linearGradient>
+  </defs>
+  <path fill="url(#mountain-sky)" d="M0 0h400v600H0z"/>
+  <circle cx="86" cy="120" r="48" fill="#f6ddbe"/>
+  <path fill="#76637f" d="m0 325 84-135 76 112 83-155 157 186v267H0z"/>
+  <path fill="#393b5a" d="m0 397 104-95 76 80 103-121 117 109v230H0z"/>
+  <path fill="#e5a0a0" d="M86 598V247h36v-49h54v49h37v351zm166 0V303h35v-45h48v45h40v295z"/>
+  <path fill="#f5c2a8" d="M66 248h171v19H66zm178 54h155v18H244z"/>
+  <path fill="#744b68" d="M148 598V348q0-36 35-36t35 36v250z"/>
+  <path fill="#f7d8b3" d="M100 291h18v33h-18zm56 0h18v33h-18zm-56 60h18v33h-18zm56 0h18v33h-18zm136 9h15v28h-15zm47 0h15v28h-15z"/>
+  <path fill="#252c43" d="M0 550q98-23 200 0t200-5v55H0z"/>
+  <path fill="#b9d1c5" d="M24 466h94v26H24z"/>
+  <path fill="#6a506b" d="M38 435h72v31H38z"/>
+  <circle cx="50" cy="501" r="9" fill="#302d43"/><circle cx="96" cy="501" r="9" fill="#302d43"/>
+  <path fill="#f5d6a9" d="M302 103a26 26 0 1 1-52 0 26 26 0 1 1 52 0m-27 20v72m-15-57h30m-30 25h30"/>
+  <path fill="none" stroke="#f5d6a9" stroke-width="8" d="M275 193v22"/>
+</svg>

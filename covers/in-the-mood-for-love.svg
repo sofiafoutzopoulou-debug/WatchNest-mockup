@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="hall" x2="1" y2="1"><stop stop-color="#a44c43"/><stop offset=".55" stop-color="#4d2837"/><stop offset="1" stop-color="#131d28"/></linearGradient>
+    <radialGradient id="lamp"><stop stop-color="#ffcf83" stop-opacity=".8"/><stop offset="1" stop-color="#ffcf83" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#hall)" d="M0 0h400v600H0z"/>
+  <path fill="#c36d51" opacity=".27" d="M25 0h30v600H25zm52 0h7v600h-7zm288 0h12v600h-12z"/>
+  <path fill="#1e2732" d="M85 600V148q0-80 115-80t115 80v452z"/>
+  <path fill="#78413f" d="M116 600V164q0-53 84-53t84 53v436z"/>
+  <path fill="#151d26" d="M147 600V178q0-30 53-30t53 30v422z"/>
+  <ellipse cx="198" cy="195" rx="125" ry="99" fill="url(#lamp)"/>
+  <path fill="#d39a67" d="M193 202h8v105h-8zm-20 0h48v6h-48z"/>
+  <path fill="#ba6650" d="M0 438h75v162H0zm324-116h76v278h-76z"/>
+  <path fill="#27242d" d="M0 544q102-31 202-2t198-4v62H0z"/>
+  <path fill="none" stroke="#e3a673" stroke-width="2" opacity=".56" d="M32 24v345m336-345v236"/>
+  <circle cx="129" cy="389" r="11" fill="#111a24"/>
+  <path fill="#111a24" d="M116 403q13-9 26 0l12 69h-48zm112 5q12-9 24 0l12 64h-48z"/>
+  <circle cx="240" cy="394" r="10" fill="#111a24"/>
+  <path fill="none" stroke="#e3a673" stroke-width="2" opacity=".65" d="M127 470v54m112-51v51"/>
+</svg>

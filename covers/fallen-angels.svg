@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="neon-night" x2="0" y2="1"><stop stop-color="#202447"/><stop offset=".5" stop-color="#382d50"/><stop offset="1" stop-color="#101c2a"/></linearGradient>
+    <linearGradient id="neon" x2="0" y2="1"><stop stop-color="#f277a3"/><stop offset="1" stop-color="#f277a3" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path fill="url(#neon-night)" d="M0 0h400v600H0z"/>
+  <path fill="#182d42" d="M0 193h78v407H0zm91-81h69v488H91zm190 53h58v435h-58zm76-102h43v537h-43z"/>
+  <path fill="#ee70a0" opacity=".8" d="M104 146h43v6h-43zm0 22h43v6h-43zm0 22h43v6h-43zm181-2h31v5h-31zm0 19h31v5h-31z"/>
+  <path fill="#47c8ce" opacity=".8" d="M16 235h46v5H16zm0 19h46v5H16zm356-121h21v6h-21zm0 23h21v6h-21z"/>
+  <path fill="url(#neon)" d="M198 0h11v365h-11z"/>
+  <path fill="none" stroke="#f277a3" stroke-width="5" opacity=".7" d="M-30 444 185 360m245 69-237-54"/>
+  <path fill="#0c1724" d="M0 535q102-26 202 0t198-6v71H0z"/>
+  <path fill="#60c5c7" opacity=".7" d="m39 600 50-83 8 83zm251 0 45-100 11 100z"/>
+  <circle cx="199" cy="391" r="13" fill="#0a1521"/>
+  <path fill="#0a1521" d="M181 408q18-14 36 0l17 74h-70z"/>
+  <path fill="none" stroke="#0a1521" stroke-width="11" stroke-linecap="round" d="m190 425-26 46m43-45 26 40"/>
+  <path fill="none" stroke="#47c8ce" stroke-width="4" opacity=".8" d="M122 495h159m-141 11h130"/>
+</svg>

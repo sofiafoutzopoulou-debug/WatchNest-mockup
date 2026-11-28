@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="storybook" x2="0" y2="1"><stop stop-color="#706589"/><stop offset=".48" stop-color="#cf8c69"/><stop offset="1" stop-color="#493b4e"/></linearGradient>
+  </defs>
+  <path fill="url(#storybook)" d="M0 0h400v600H0z"/>
+  <circle cx="82" cy="127" r="47" fill="#f0c99d"/>
+  <path fill="#3f485b" d="M36 600V209q0-81 85-81t85 81v391z"/>
+  <path fill="#b97661" d="M74 600V230q0-48 47-48t47 48v370z"/>
+  <path fill="#e8bd8c" d="M111 600V256q0-20 20-20t20 20v344z"/>
+  <path fill="#252d3b" d="M172 600V254q0-105 105-105t105 105v346z"/>
+  <path fill="#d6a270" d="M213 600V277q0-61 64-61t64 61v323z"/>
+  <path fill="#493b4e" d="M250 600V307q0-28 27-28t27 28v293z"/>
+  <path fill="#f2d3a2" d="m0 502 70-34 62 21 62-59 70 48 59-35 77 30v127H0z"/>
+  <path fill="#1e2936" d="M0 566q102-21 200 0t200-3v37H0z"/>
+  <circle cx="183" cy="415" r="9" fill="#1e2936"/><circle cx="221" cy="423" r="8" fill="#1e2936"/>
+  <path fill="#1e2936" d="M171 426q12-8 24 0l8 37h-41zm39 8q11-8 22 0l7 31h-37z"/>
+  <path fill="#f4d9aa" d="M82 535q42-31 84 0v29H82zm84 0q42-31 84 0v29h-84z"/>
+  <path fill="none" stroke="#d6a270" stroke-width="3" d="m166 535 0 30m-81-12 81-18 81 18"/>
+</svg>

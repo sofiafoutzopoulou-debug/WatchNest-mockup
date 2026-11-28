@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="coast" x2="0" y2="1"><stop stop-color="#738575"/><stop offset=".56" stop-color="#486663"/><stop offset="1" stop-color="#1e3437"/></linearGradient>
+    <linearGradient id="flame" x2="0" y2="1"><stop stop-color="#ffe0a2"/><stop offset=".55" stop-color="#e58a4d"/><stop offset="1" stop-color="#a83c36"/></linearGradient>
+  </defs>
+  <path fill="url(#coast)" d="M0 0h400v600H0z"/>
+  <path fill="#b3a78a" opacity=".8" d="M0 390q87-42 178-9t222-26v245H0z"/>
+  <path fill="#375353" d="M0 421q95-28 178 1t222-17v195H0z"/>
+  <path fill="none" stroke="#9eb4a4" stroke-width="4" opacity=".7" d="M0 471q95-24 178 0t222-15M0 531q95-16 178 0t222-12"/>
+  <ellipse cx="202" cy="235" rx="103" ry="150" fill="none" stroke="#e8c98d" stroke-width="9"/>
+  <path fill="url(#flame)" d="M201 345c-68-65-43-123 3-177 6 40 31 47 28 81 25-35 22-64 19-93 54 68 67 132 6 190-17 16-38 18-56-1z"/>
+  <path fill="#f7d8a2" d="M198 330c-22-29-12-52 10-78 3 22 17 29 10 50 21-19 18-41 15-55 29 45 14 71-2 86-11 11-25 9-33-3z"/>
+  <path fill="#253b3a" d="M0 581q96-24 196-2t204-6v27H0z"/>
+  <circle cx="126" cy="357" r="10" fill="#263c3b"/><circle cx="276" cy="367" r="10" fill="#263c3b"/>
+  <path fill="#263c3b" d="M113 370q13-10 26 0l12 46h-50zm150 10q13-10 26 0l12 42h-50z"/>
+  <path fill="none" stroke="#d6c39b" stroke-width="4" d="m159 457 37-77 37 77m-57-24h39m-47 24h56"/>
+  <path fill="#d6c39b" d="M190 365h12v17h-12z"/>
+</svg>

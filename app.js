@@ -1,17 +1,87 @@
 const films = [
-  { id: "perfect-days", title: "Perfect Days", year: 2023, director: "Wim Wenders", genre: "Drama", runtime: 124, image: "photo-1470252649378-9c29740c9fa8", tone: "#465b49", synopsis: "Hirayama finds quiet beauty in the rituals of his carefully structured life in Tokyo. A gentle portrait of attention, routine, and the small things that make a day feel whole." },
-  { id: "past-lives", title: "Past Lives", year: 2023, director: "Celine Song", genre: "Romance", runtime: 105, image: "photo-1518837695005-2083093ee35b", tone: "#41677a", synopsis: "Two deeply connected childhood friends are wrested apart after one family emigrates from South Korea. Decades later, a week together asks what might have been, and what is." },
-  { id: "aftersun", title: "Aftersun", year: 2022, director: "Charlotte Wells", genre: "Drama", runtime: 102, image: "photo-1500530855697-b586d89ba3ee", tone: "#d08651", synopsis: "On a sun-soaked holiday, eleven-year-old Sophie watches her father with the curiosity of a child and the hindsight of an adult. Memory fills in what the camera cannot." },
-  { id: "in-the-mood-for-love", title: "In the Mood for Love", year: 2000, director: "Wong Kar-wai", genre: "Romance", runtime: 98, image: "photo-1519608487953-e999c86e7455", tone: "#773d35", synopsis: "In 1960s Hong Kong, two neighbors discover their spouses are having an affair. In the space left by betrayal, an unexpected intimacy takes shape." },
-  { id: "moonlight", title: "Moonlight", year: 2016, director: "Barry Jenkins", genre: "Drama", runtime: 111, image: "photo-1518837695005-2083093ee35b", tone: "#285273", synopsis: "Across three chapters of one life, a young man in Miami searches for tenderness, belonging, and the courage to become himself." },
-  { id: "grand-budapest", title: "The Grand Budapest Hotel", year: 2014, director: "Wes Anderson", genre: "Comedy", runtime: 99, image: "photo-1518709268805-4e9042af9f23", tone: "#c96d70", synopsis: "A legendary concierge and his young protégé become entangled in a stolen painting, a family fortune, and a changing continent." },
-  { id: "portrait-of-a-lady-on-fire", title: "Portrait of a Lady on Fire", year: 2019, director: "Celine Sciamma", genre: "Romance", runtime: 122, image: "photo-1470770841072-f978cf4d019e", tone: "#667a71", synopsis: "On an isolated island in Brittany, an artist is commissioned to paint the portrait of a young woman who refuses to sit for it." },
-  { id: "dune-two", title: "Dune: Part Two", year: 2024, director: "Denis Villeneuve", genre: "Sci-Fi", runtime: 166, image: "photo-1509316785289-025f5b846b35", tone: "#c8874c", synopsis: "Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family." },
-  { id: "the-fall", title: "The Fall", year: 2006, director: "Tarsem Singh", genre: "Adventure", runtime: 117, image: "photo-1470252649378-9c29740c9fa8", tone: "#b67c55", synopsis: "In a hospital in 1920s Los Angeles, a stuntman tells a fantastical story to a little girl, and the line between story and reality begins to blur." },
-  { id: "before-sunrise", title: "Before Sunrise", year: 1995, director: "Richard Linklater", genre: "Romance", runtime: 101, image: "photo-1500530855697-b586d89ba3ee", tone: "#9c7356", synopsis: "A young American and a French student meet on a train and spend one night wandering Vienna, talking about everything and nothing." },
-  { id: "the-wild-robot", title: "The Wild Robot", year: 2024, director: "Chris Sanders", genre: "Animation", runtime: 102, image: "photo-1441974231531-c6227db76b6e", tone: "#63816b", synopsis: "A robot becomes stranded on an uninhabited island and builds an unlikely community with the animals who call it home." },
-  { id: "fallen-angels", title: "Fallen Angels", year: 1995, director: "Wong Kar-wai", genre: "Crime", runtime: 99, image: "photo-1519608487953-e999c86e7455", tone: "#684151", synopsis: "Two disconnected stories unfold in neon-lit Hong Kong, following a hitman and the people orbiting his lonely life." }
+  { id: "perfect-days", title: "Perfect Days", year: 2023, director: "Wim Wenders", genre: "Drama", runtime: 124, cover: "covers/perfect-days.svg", tone: "#465b49", trailer: "QzZBbX5A1FA", synopsis: "Hirayama finds quiet beauty in the rituals of his carefully structured life in Tokyo. A gentle portrait of attention, routine, and the small things that make a day feel whole." },
+  { id: "past-lives", title: "Past Lives", year: 2023, director: "Celine Song", genre: "Romance", runtime: 105, cover: "covers/past-lives.svg", tone: "#41677a", trailer: "kA244xewjcI", synopsis: "Two deeply connected childhood friends are wrested apart after one family emigrates from South Korea. Decades later, a week together asks what might have been, and what is." },
+  { id: "aftersun", title: "Aftersun", year: 2022, director: "Charlotte Wells", genre: "Drama", runtime: 102, cover: "covers/aftersun.svg", tone: "#d08651", trailer: "vXKcWRu8K_U", synopsis: "On a sun-soaked holiday, eleven-year-old Sophie watches her father with the curiosity of a child and the hindsight of an adult. Memory fills in what the camera cannot." },
+  { id: "in-the-mood-for-love", title: "In the Mood for Love", year: 2000, director: "Wong Kar-wai", genre: "Romance", runtime: 98, cover: "covers/in-the-mood-for-love.svg", tone: "#773d35", trailer: "m8GuedsQnWQ", synopsis: "In 1960s Hong Kong, two neighbors discover their spouses are having an affair. In the space left by betrayal, an unexpected intimacy takes shape." },
+  { id: "moonlight", title: "Moonlight", year: 2016, director: "Barry Jenkins", genre: "Drama", runtime: 111, cover: "covers/moonlight.svg", tone: "#285273", trailer: "9NJj12tJzqc", synopsis: "Across three chapters of one life, a young man in Miami searches for tenderness, belonging, and the courage to become himself." },
+  { id: "grand-budapest", title: "The Grand Budapest Hotel", year: 2014, director: "Wes Anderson", genre: "Comedy", runtime: 99, cover: "covers/grand-budapest.svg", tone: "#c96d70", trailer: "1Fg5iWmQjwk", synopsis: "A legendary concierge and his young protégé become entangled in a stolen painting, a family fortune, and a changing continent." },
+  { id: "portrait-of-a-lady-on-fire", title: "Portrait of a Lady on Fire", year: 2019, director: "Celine Sciamma", genre: "Romance", runtime: 122, cover: "covers/portrait-of-a-lady-on-fire.svg", tone: "#667a71", trailer: "R-fQPTwma9o", synopsis: "On an isolated island in Brittany, an artist is commissioned to paint the portrait of a young woman who refuses to sit for it." },
+  { id: "dune-two", title: "Dune: Part Two", year: 2024, director: "Denis Villeneuve", genre: "Sci-Fi", runtime: 166, cover: "covers/dune-two.svg", tone: "#c8874c", trailer: "Way9Dexny3w", synopsis: "Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family." },
+  { id: "the-fall", title: "The Fall", year: 2006, director: "Tarsem Singh", genre: "Adventure", runtime: 117, cover: "covers/the-fall.svg", tone: "#b67c55", trailer: "OTn5XUFP_iA", synopsis: "In a hospital in 1920s Los Angeles, a stuntman tells a fantastical story to a little girl, and the line between story and reality begins to blur." },
+  { id: "before-sunrise", title: "Before Sunrise", year: 1995, director: "Richard Linklater", genre: "Romance", runtime: 101, cover: "covers/before-sunrise.svg", tone: "#9c7356", trailer: "6MUcuqbGTxc", synopsis: "A young American and a French student meet on a train and spend one night wandering Vienna, talking about everything and nothing." },
+  { id: "the-wild-robot", title: "The Wild Robot", year: 2024, director: "Chris Sanders", genre: "Animation", runtime: 102, cover: "covers/the-wild-robot.svg", tone: "#63816b", trailer: "67vbA5ZJdKQ", synopsis: "A robot becomes stranded on an uninhabited island and builds an unlikely community with the animals who call it home." },
+  { id: "fallen-angels", title: "Fallen Angels", year: 1995, director: "Wong Kar-wai", genre: "Crime", runtime: 99, cover: "covers/fallen-angels.svg", tone: "#684151", trailer: "uxaT19BlH0M", synopsis: "Two disconnected stories unfold in neon-lit Hong Kong, following a hitman and the people orbiting his lonely life." }
 ];
+
+const filmCast = {
+  "perfect-days": ["Koji Yakusho", "Tokio Emoto", "Aoi Yamada", "Min Tanaka"],
+  "past-lives": ["Greta Lee", "Teo Yoo", "John Magaro"],
+  aftersun: ["Paul Mescal", "Frankie Corio", "Celia Rowlson-Hall", "Sally Messham"],
+  "in-the-mood-for-love": ["Tony Leung Chiu-wai", "Maggie Cheung", "Rebecca Pan", "Lai Chen"],
+  moonlight: ["Trevante Rhodes", "André Holland", "Janelle Monáe", "Ashton Sanders", "Alex Hibbert", "Mahershala Ali", "Naomie Harris"],
+  "grand-budapest": ["Ralph Fiennes", "Tony Revolori", "F. Murray Abraham", "Adrien Brody", "Willem Dafoe", "Saoirse Ronan", "Jeff Goldblum", "Bill Murray", "Edward Norton"],
+  "portrait-of-a-lady-on-fire": ["Noémie Merlant", "Adèle Haenel", "Luàna Bajrami", "Valeria Golino"],
+  "dune-two": ["Timothée Chalamet", "Zendaya", "Rebecca Ferguson", "Javier Bardem", "Austin Butler", "Florence Pugh", "Josh Brolin", "Christopher Walken", "Dave Bautista"],
+  "the-fall": ["Lee Pace", "Catinca Untaru", "Justine Waddell", "Daniel Caltagirone", "Leo Bill", "Robin Smith"],
+  "before-sunrise": ["Ethan Hawke", "Julie Delpy", "Andrea Eckert", "Hanno Pöschl", "Erni Mangold"],
+  "the-wild-robot": ["Lupita Nyong'o", "Pedro Pascal", "Kit Connor", "Bill Nighy", "Stephanie Hsu", "Mark Hamill", "Matt Berry", "Ving Rhames", "Catherine O'Hara"],
+  "fallen-angels": ["Leon Lai", "Michelle Reis", "Takeshi Kaneshiro", "Charlie Yeung", "Karen Mok"]
+};
+const actorWikipediaPages = {
+  "Catinca Untaru": "https://ro.wikipedia.org/wiki/Catinca_Untaru"
+};
+const actorWikipediaUrl = (actor) => actorWikipediaPages[actor] || `https://en.wikipedia.org/wiki/${encodeURIComponent(actor.replace(/ /g, "_"))}`;
+
+const criticReviews = {
+  "perfect-days": [
+    { summary: "Finds spiritual weight in a cleaner’s careful routine, treating daily gestures as a quiet form of attention.", publication: "RogerEbert.com", url: "https://news.google.com/rss/articles/CBMickFVX3lxTE5Wa0NqS0lsd2FNelNWRVA3U3lGZUpEemY0aGd4WFZnd2NtVVlGcEhGR2dhNnhTYVMyOUVuc0Y1STZGb1ZiY3EtWGN1bE9JV2FmUXVVOTFSNGc0S09pQl85TUxwWlJrMnRSUlRiSGF6UlBlUQ?oc=5" },
+    { summary: "Frames Hirayama’s habits as a fragile refuge, where small pleasures coexist with loneliness and social change.", publication: "The New York Times", url: "https://news.google.com/rss/articles/CBMidEFVX3lxTE1hZFptSVJEMFNHbGhMUTEyLWVfdDJRZGNXMExFV05YNzN3NDJDMU5uLWZZZWR2YUtQaDl4Wm9iVG5JWTlJY2s4TUdJTkxEVkJacllxMWluc3VFdEdiXzZxSGoySzJwenBKTE8zekZWcnFYWHpu?oc=5" }
+  ],
+  "past-lives": [
+    { summary: "Reads Nora’s reunion through choices and imagined alternate lives, letting time and migration shape the romance.", publication: "The New York Times", url: "https://news.google.com/rss/articles/CBMickFVX3lxTE4ySDNscjNBUWpzM1RqNDAzYm1nNzBrbDBHQlg0S0Z5bzZBTUFoZWMwaGFzNF9RZVhPSjVJVXc4cUhIYzN5RWxuZmJCb3BwOTl0VmREMGdpWnJuRWtZZU9KUElhUjhfY3A2TnZaeThPSmRfQQ?oc=5" },
+    { summary: "Highlights the film’s aching restraint, turning a reunion into a reflection on love, identity, and time.", publication: "NPR", url: "https://news.google.com/rss/articles/CBMigwFBVV95cUxPeU1Ob0Q3b3JheE1tZFhKTlBuSzJFcF91Um9ZMWZyU2tjZTNhQkJYM0N2M3pyQVh0MXJJZmVYYUkxanNqVTQ3dmNfX2FiOUtiaGlhdkdOS19hOUkxZjhoTFFON3JQSzJ5ZWxkQTFPdWE3VENiWmpmZWFEbXNTZU83aFRlRQ?oc=5" }
+  ],
+  aftersun: [
+    { summary: "Sees a daughter’s memory as the film’s form, allowing tenderness and unease to surface gradually.", publication: "The New York Times", url: "https://news.google.com/rss/articles/CBMib0FVX3lxTE5JYjNaUlZZMTZ5WXlyWkpDay1fcWprWEoxRlN4aFFVTlFQdUNaR1hRZ1I5b25RdVM2cEVTc25sdDFWYzJockp5VDNTVGNGNmI5QnljQi1TZkFYS0hkcVRlN21RM1pjYTN5Zm0zcFYybw?oc=5" },
+    { summary: "Praises Charlotte Wells’s delicate portrait of a father and daughter, and the emotional mystery between them.", publication: "RogerEbert.com", url: "https://news.google.com/rss/articles/CBMibkFVX3lxTE0wZnIxZzFpNXdUSTFSR0FGcy1tN2pRTk9fYTdVcXRvVEZFWjBmRlR4cGc4UHpsWjNzQ01PS09Ueld3X1RLVzl4ZWlyWnNDaWRveEhuRURnMmpiZU9vbkpqbm1YeFdkMEVnQWlyX293?oc=5" }
+  ],
+  "in-the-mood-for-love": [
+    { summary: "Notes how controlled framing, color, and repetition make desire feel intimate yet unreachable.", publication: "Deep Focus Review", url: "https://news.google.com/rss/articles/CBMic0FVX3lxTFB4NmxJNkJ1SC1YSkRTTE1RZTc5cUpFeWI4QnBnZ2dObHRFMTBUSzFVRjNRWTFpYnNzVXdaOGtINGRJY2VFWlR5RTNNT2FqRFIzLVdteTV1LUVyY0R5NXpkdkY0OC1faUFtSVdKYXlPTkhkZ2s?oc=5" },
+    { summary: "Emphasizes the film’s hypnotic mood, using restraint and recurring motifs instead of a conventional romantic payoff.", publication: "Reelviews", url: "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE96MnBjN0xmNGxSbWdPN29NTW1hSHlXamQ0aHZBeEc5RzVyY2ZQdlFnVXRISkdnYzhRX2JoSnRJVDFUQ1FMc3BmOVlWTHVfR2JlVFlOeGhsR0hkaE80czkxbFN5WXZ4Y3c?oc=5" }
+  ],
+  moonlight: [
+    { summary: "Celebrates a visually lyrical coming-of-age portrait that gives its central character room for vulnerability.", publication: "RogerEbert.com", url: "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5pU29UZjdqT01ReEhFV1J1RFpNbWVUaWhuZS1nUHF6WHhkRWt1RlpadTB1cENXRmlYNnQyS3hFTFd0MTB3cjhYVFQ1MlF5U1BILXVyd3lUUENqTGFDMEE?oc=5" },
+    { summary: "Sees the film as a tender story of love and identity, shaped by community and the passage of time.", publication: "The Guardian", url: "https://news.google.com/rss/articles/CBMie0FVX3lxTE1ORTRJbUVnZzdpUVRKamxkT0dPV2RaNUtJNDVNcUVOdW0yd2lMaldRM0o2emNZcUNubmxBUFNfMUxnWnZmaGFSWHd0QWtxVU90VUVGYkpIcXVTR19jbEpEUE5qeDVvWktxdTRMcFFzWjRxcTRzV1lzbUhZWQ?oc=5" }
+  ],
+  "grand-budapest": [
+    { summary: "Admires the playful construction and precise performances, while noting the melancholy beneath the comic adventure.", publication: "RogerEbert.com", url: "https://news.google.com/rss/articles/CBMickFVX3lxTE92Ujg1TVFZdWNqMFRKUTQ2LVBZQjVkWk4zRUdEMVBqb0VPYmJWZ0paLXlvNktTem5wWXV1cFI1dEhUcTdjaHZEdjU0T05PZ0dUak5jSWRaZ3pYSklPaDh6R0k4SC1GNUdRYjROQ2ZiMXRBUQ?oc=5" },
+    { summary: "Highlights the elaborate storybook design and wit, with a bittersweet note running through the confection.", publication: "The Guardian", url: "https://news.google.com/rss/articles/CBMikwFBVV95cUxONllCYmR2c2J3MkRqSlRzQU41UktGejFGX3JEY2tHSkdLbDB6OFNJOU1XWGFRUVRwTUFEaW50VlY3cTNtOHlSRnRtMi1OXzNOWHlGNVNlUDRZYXp5QjB5MUdCTXpVZWNBRy1PQVJsVEtxUDM5Q3A4T053dTBIYTlOT2RHY21zR2VRTU55UldReU12SFE?oc=5" }
+  ],
+  "portrait-of-a-lady-on-fire": [
+    { summary: "Focuses on the women’s gaze and mutual attention, finding romance in observation rather than possession.", publication: "The Guardian", url: "https://news.google.com/rss/articles/CBMimAFBVV95cUxQMjMzWVJZNUxWVTQwUmtSMThtVGxwb0F3OElRUG1qS2wtZngwaFdjN2ZCdk1MYmdaYzl5M0ZqVEdHc2hCdjE3ZUNfU0JLWFc5RWtMZVROTVNlT0pZNlYwNmNNS0RjdzBiUFBFUFp5ZENzMkdFTG83dkpWN3JQalktRXA4T2tVbUMxamxVT3NDTGpyLWhMbHNaVQ?oc=5" },
+    { summary: "Praises the visual composition as an intimate record of desire, memory, and artistic creation.", publication: "The New York Times", url: "https://news.google.com/rss/articles/CBMihwFBVV95cUxQdERyMWF3bHF2QThkS3N6aTNfa2dpUE9VTUh0QzZjOElRSkI1Q2hqMGZyd0lkek10Yjg2RHlvb0VxQXRIeGFtSjNZMGpjaDBOcEJ2NXZZc0ZkMHRKTTdMcUJPREltMF9TN2g1dGFlY1hoeDdUdFAyS0xwTHBlbVBQQXB2cjBTNVU?oc=5" }
+  ],
+  "dune-two": [
+    { summary: "Sees the sequel expand into monumental spectacle while deepening its unease about power and prophecy.", publication: "The New York Times", url: "https://news.google.com/rss/articles/CBMidkFVX3lxTE1KOFNkM1VBbGJhZGJJaUNCQnBqZUh6TFQ4QjRxdlZsNXdrYWlmSlBUX3RPcFpvTERRV2FNdDlHTzF0TU1JTkZYZlVLS2lMT2hkQ3dDRVdzN05hcjE0VElDR3I1ZmVXY2xEaC1rVVFNUlh4Vko5TVE?oc=5" },
+    { summary: "Credits Villeneuve with making the desert epic exhilarating and visually coherent without losing its character stakes.", publication: "RogerEbert.com", url: "https://news.google.com/rss/articles/CBMidEFVX3lxTE1oSzcyVGdqRkJtRjFVTjNHaUUtd1l2MGk2WmxfbFIyYmRodmhGcEhWaFRXQ3A3MWNLYldnN1pQWXhXaUF2VzhveHRFVDBIeERCM1VqeFBQUzh2TlVsWnUxZkUyZTVMbWNLdFBZSWhKWGp0S0NK?oc=5" }
+  ],
+  "the-fall": [
+    { summary: "Treats the film’s extravagant imagery as a fairy tale shaped by the fragile bond between storyteller and child.", publication: "Deep Focus Review", url: "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5wWjNkZmFDX2VfVFZRQm1DOGZDamI1bzJvT1YtS29OcW1iOGxxQkpGeFlobGJFTk00VzBhMjlwbnFSRXA1bHVFZ254bWhkdnc2cGJuaGJtWVFJb21KalE?oc=5" },
+    { summary: "Finds visual invention at the center of the fable, weighing its spectacle against the emotional frame story.", publication: "RogerEbert.com", url: "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1ISWVNbWVxQk4zVDNyeGFubTVUZ2tkWWl6TldZNHBvME9pZThIQnFnYmxqejBLWmQtNjNZMWlHVWd2Ykp3TTNEdFczWERwOXZ4c254TjhpUkJmMEFtZFBwbTlPZw?oc=5" }
+  ],
+  "before-sunrise": [
+    { summary: "Values its unhurried conversations, challenging romantic convention by letting connection emerge through ordinary talk.", publication: "The Guardian", url: "https://news.google.com/rss/articles/CBMirAFBVV95cUxOR3Z0QTVpSl9OTUo4enZOUE1ZVFhYTF93MTVVWVdpa3VlUVp6czY5dTZ1UmI4WW1Md0o0Mi1aZ2dwMWtWZ2hySDZQVGVwNXluYkpxemFTRGJ3SEk1ejZDMk5wVkd3WVI1Z1dudFBxaEFKYWpzdnVPNGFSNFlqZWlBVm1WRjVhT01pZkpPZlJZdWdnTG83MG0zTXBmMm0wNDlsNjFKallwNWc3MmJz?oc=5" },
+    { summary: "Notes how the film balances poetic possibility with everyday detail during one improvised night in Vienna.", publication: "BFI", url: "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQQTZ1dWtYQU5nbnBwM21RUzhuSmJ4a3IzYVFTemxoUUVxZmx0TjZJN3lPbVZ0aDRBTGstY2lfUVZPOUptcUdHakRiTWt4RXZGN01uRmN6ZGtRVDRIaVJMT29UcTVKRnJnWlVxcWxvZUVjWERMYUpWVGEtSmNUNF9TWjU3dC1kY1JQRVZ5SUhTUVk3NU9wUWlBVVY2TUNWUmR6b19La0pVVkZVeGM1c1QtZERkVThDQWJpZTlKTGowaEZHdw?oc=5" }
+  ],
+  "the-wild-robot": [
+    { summary: "Finds wonder in the robot’s adaptation to nature, combining animated spectacle with a tender story of belonging.", publication: "The New York Times", url: "https://news.google.com/rss/articles/CBMid0FVX3lxTFBscEZaVmRBQjZ6a0Z6NlVSUktlS0Q4cTBTR1FzakRHaTN6STM2bE55SXFDM1NzdHJBdTNsSk1SNnJFd25JSmEyTDl6eHBTWnduUjNuZEZDS2JFS1R0TjBYcy1LWmdTMUp2d3RWZ182ODBqaVo0dEFr?oc=5" },
+    { summary: "Praises the film’s emotional clarity and visual warmth as it builds an unlikely family across species.", publication: "RogerEbert.com", url: "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5OQ3VTSklWdWY3QlkxVHRKanhFMlc0bHVURTBhdEJqck1Ld0l1cktFVkZxRy16ZUpiRUd1VGl0Zkk4eUdyNXNjc3RGMEprQUhacXBWT2E3TThyNnVaT3c?oc=5" }
+  ],
+  "fallen-angels": [
+    { summary: "Reads Wong’s nocturnal city as a study of lonely people orbiting one another without quite connecting.", publication: "RogerEbert.com", url: "https://news.google.com/rss/articles/CBMiY0FVX3lxTFBpY09Cd0x5blV5LXo0Sm0yWEtvYl9ydzBlaVJhYVFkVHk1bEd1NGE1YUtxVXZLaWFlX2xNTDA2MlIxUm1iVUtrcTdwT2FNTVpNQkozcmp5eWpQTmxyRXdsVWNjcw?oc=5" },
+    { summary: "Highlights the restless visual blur and urban alienation that turn the fragmented stories into a distinctive mood.", publication: "Slant Magazine", url: "https://news.google.com/rss/articles/CBMijwFBVV95cUxPYVZwLTE2S2hjY01Fa0x5cjFTRW1EcmRBVGdKbmVTT0RGWG9pc1hQRXdqdmg5c1hIUmVrUUpuODlKQ01CeW02T1oyWGpEX0FUVEVKMFdKRG5lTWlZemVSbWRzZEhrVHVwS0xIcENhMGVjQjdsM0ZFeHJVY2VDWXZTTXJVNk9ha2w3aF81NERSRQ?oc=5" }
+  ]
+};
 
 const seedState = {
   watched: {
@@ -46,8 +116,6 @@ const dialogContent = document.querySelector("#dialog-content");
 const toast = document.querySelector("#toast");
 const authScreen = document.querySelector("#auth-screen");
 const appShell = document.querySelector("#app-shell");
-const imageUrl = (image, width = 520) => `https://images.unsplash.com/${image}?auto=format&fit=crop&w=${width}&q=85`;
-
 function getLatestWatchedMonth() {
   const latestWatchedDate = Object.values(state.watched)
     .map((entry) => entry.date)
@@ -105,6 +173,7 @@ function visibleFilms() {
 function renderCard(film, index) {
   const entry = state.watched[film.id];
   const isSaved = state.watchlist.includes(film.id);
+  const criticNotes = (criticReviews[film.id] || []).map((review) => `<p class="critic-review">${escapeHtml(review.summary)}<span>— ${escapeHtml(review.critic)}, <a href="${escapeHtml(review.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(review.publication)}</a></span></p>`).join("");
   const watchedDate = entry?.date
     ? new Intl.DateTimeFormat("en", { month: "short", day: "2-digit", year: "numeric" }).format(new Date(`${entry.date}T12:00:00`))
     : null;
@@ -114,7 +183,7 @@ function renderCard(film, index) {
     : "";
   return `<article class="film-card" style="animation-delay:${Math.min(index * 35, 245)}ms">
     <div class="poster-wrap" data-open-film="${film.id}" tabindex="0" role="button" aria-label="Open ${escapeHtml(film.title)} details">
-      <img class="poster-image" src="${imageUrl(film.image)}" alt="Cinematic landscape for ${escapeHtml(film.title)}" loading="lazy" style="background-color:${film.tone}" />
+      <img class="poster-image" src="${film.cover}" alt="Original cover art for ${escapeHtml(film.title)}" loading="lazy" style="background-color:${film.tone}" />
       <span class="poster-year">${film.year}</span>
       <span class="poster-title">${escapeHtml(film.title)}</span>
       <span class="poster-actions">
@@ -123,6 +192,7 @@ function renderCard(film, index) {
     </div>
     <div class="card-meta"><div><p class="card-title">${escapeHtml(film.title)}</p><p class="card-director">${escapeHtml(film.director)} · ${film.year}</p></div>${entry ? `<span class="rating-stars">${formatStars(entry.rating)}</span>` : ""}</div>
     ${diaryMeta}
+    ${criticNotes ? `<section class="critic-notes" aria-label="Critic reviews for ${escapeHtml(film.title)}"><p class="critic-notes-heading">CRITIC NOTES</p>${criticNotes}</section>` : ""}
   </article>`;
 }
 
@@ -231,7 +301,7 @@ function renderCalendar() {
       .map((entry) => films.find((film) => state.watched[film.id] === entry))
       .filter(Boolean);
     const monthFilmImage = monthFilms[0]
-      ? ` style="--month-image:url('${imageUrl(monthFilms[0].image, 520)}')"`
+      ? ` style="--month-image:url('${monthFilms[0].cover}')"`
       : "";
     const watchedCount = monthEntriesFor(year, month).length;
     return `<section class="year-calendar-month${monthFilms.length ? " has-viewings" : ""}" aria-label="${monthTitle} ${year}"${monthFilmImage}>
@@ -253,7 +323,7 @@ function monthEntriesFor(year, month) {
 function renderWatchlistPreview() {
   const preview = films.filter((film) => state.watchlist.includes(film.id)).slice(0, 3);
   const target = document.querySelector("#watchlist-preview");
-  target.innerHTML = preview.length ? preview.map((film) => `<div class="preview-row"><img src="${imageUrl(film.image, 100)}" alt="" loading="lazy" /><div class="preview-copy"><strong>${escapeHtml(film.title)}</strong><span>${film.year} · ${escapeHtml(film.genre)}</span></div><button class="preview-remove" data-toggle-watchlist="${film.id}" aria-label="Remove ${escapeHtml(film.title)} from watchlist">×</button></div>`).join("") : '<p class="card-director">Your watchlist is clear. Add a film for later.</p>';
+  target.innerHTML = preview.length ? preview.map((film) => `<div class="preview-row"><img src="${film.cover}" alt="" loading="lazy" /><div class="preview-copy" data-open-film="${film.id}" tabindex="0" role="button" aria-label="Open ${escapeHtml(film.title)} details"><strong>${escapeHtml(film.title)}</strong><span>${film.year} · ${escapeHtml(film.genre)}</span></div><button class="preview-remove" data-toggle-watchlist="${film.id}" aria-label="Remove ${escapeHtml(film.title)} from watchlist">×</button></div>`).join("") : '<p class="card-director">Your watchlist is clear. Add a film for later.</p>';
 }
 
 function getRecommendations() {
@@ -285,7 +355,7 @@ function renderRecommendations() {
   const recommendations = getRecommendations();
   target.innerHTML = recommendations.length
     ? recommendations.map(({ film, source }) => `<article class="recommendation-row">
-        <img src="${imageUrl(film.image, 120)}" alt="" loading="lazy" />
+        <img src="${film.cover}" alt="" loading="lazy" />
         <div class="recommendation-copy" data-open-film="${film.id}" tabindex="0" role="button" aria-label="Because you watched ${escapeHtml(source.film.title)}, see ${escapeHtml(film.title)}">
           <span>Because you watched</span>
           <strong>${escapeHtml(source.film.title)}</strong>
@@ -404,11 +474,13 @@ function toggleWatchlist(id) {
 function renderFilmDialog(id, mode = "detail") {
   activeFilmId = id;
   const film = films.find((item) => item.id === id);
+  const cast = filmCast[film.id].map((actor) => `<li><a href="${escapeHtml(actorWikipediaUrl(actor))}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(actor)} on Wikipedia in a new tab">${escapeHtml(actor)}</a></li>`).join("");
   const entry = state.watched[id];
   draftRating = entry?.rating || 0;
   const isLogging = mode === "log";
-  dialogContent.innerHTML = `<div class="dialog-hero" style="background-image:url('${imageUrl(film.image, 1100)}')"><p class="eyebrow">${film.year} <span>•</span> ${escapeHtml(film.genre.toUpperCase())}</p><h2 id="dialog-title">${escapeHtml(film.title)}</h2></div>
-    <div class="dialog-body"><div class="film-facts"><span>${escapeHtml(film.director)}</span><span>${film.runtime} min</span><span>${escapeHtml(film.genre)}</span></div><p class="film-summary">${escapeHtml(film.synopsis)}</p>
+  dialogContent.innerHTML = `<div class="dialog-hero" style="background-image:url('${film.cover}')"><p class="eyebrow">${film.year} <span>•</span> ${escapeHtml(film.genre.toUpperCase())}</p><h2 id="dialog-title">${escapeHtml(film.title)}</h2></div>
+    <div class="dialog-body"><div class="film-trailer"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(film.trailer)}?rel=0" title="${escapeHtml(film.title)} trailer" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><div class="film-facts"><span>${escapeHtml(film.director)}</span><span>${film.runtime} min</span><span>${escapeHtml(film.genre)}</span></div><p class="film-summary">${escapeHtml(film.synopsis)}</p>
+    <section class="film-cast" aria-labelledby="film-cast-heading"><h3 id="film-cast-heading">Cast</h3><ul>${cast}</ul></section>
     <form class="dialog-form" id="film-form">
       ${!isLogging && !entry ? `<div class="wide"><button class="save-button" type="button" id="start-log-button">＋ Log this film</button></div>` : `<label>Watched on<input name="date" type="date" value="${escapeHtml(entry?.date || new Date().toISOString().slice(0, 10))}" /></label>
       <label>Your rating<button class="dialog-rating" type="button" aria-label="Choose a rating from 1 to 5 stars">${[1, 2, 3, 4, 5].map((star) => `<span data-rating="${star}" class="${draftRating >= star ? "is-rated" : ""}">★</span>`).join("")}</button></label>
@@ -525,7 +597,7 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     document.querySelector("#search-input").focus();
   }
-  if (event.key === "Enter" && event.target.matches(".poster-wrap[data-open-film]")) renderFilmDialog(event.target.dataset.openFilm);
+  if (event.key === "Enter" && event.target.matches("[data-open-film][role='button']")) renderFilmDialog(event.target.dataset.openFilm);
 });
 
 try {

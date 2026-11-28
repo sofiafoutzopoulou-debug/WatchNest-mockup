@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#c88e92"/><stop offset=".48" stop-color="#596f83"/><stop offset="1" stop-color="#1b2b40"/></linearGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#e4b7a3" stop-opacity=".68"/><stop offset="1" stop-color="#4f7882" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path fill="url(#dusk)" d="M0 0h400v600H0z"/>
+  <circle cx="205" cy="190" r="68" fill="#f4d0aa" opacity=".8"/>
+  <path fill="#283747" d="M0 268h72v191H0zm84-74h54v265H84zm228 38h88v200h-88z"/>
+  <path fill="url(#water)" d="M0 302h400v298H0z"/>
+  <path fill="none" stroke="#f0c3ad" stroke-width="4" opacity=".8" d="M0 358q100-32 202 0t198 0M0 410q100-25 202 0t198 0M0 471q100-18 202 0t198 0"/>
+  <path fill="none" stroke="#f3d4b7" stroke-width="2" opacity=".8" d="M48 600 195 284m22 316L201 284m29 316 5-316m32 316 15-316"/>
+  <path fill="#182536" d="M0 526q99-27 188-2t212-9v85H0z"/>
+  <path fill="#1b2b40" d="M124 500q2-24 19-24t19 24l12 38h-61zm109 0q2-24 19-24t19 24l12 38h-61z"/>
+  <circle cx="143" cy="470" r="9" fill="#1b2b40"/><circle cx="251" cy="470" r="9" fill="#1b2b40"/>
+  <path fill="none" stroke="#d87878" stroke-width="2" d="M151 472q44-30 92 0"/>
+  <circle cx="200" cy="306" r="9" fill="#f7dec4"/>
+</svg>

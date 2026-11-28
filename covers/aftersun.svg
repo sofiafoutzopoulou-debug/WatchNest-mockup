@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="evening" x2="0" y2="1"><stop stop-color="#91b8bd"/><stop offset=".38" stop-color="#efb783"/><stop offset="1" stop-color="#8f584f"/></linearGradient>
+    <linearGradient id="reflection" x2="0" y2="1"><stop stop-color="#ffe4ae" stop-opacity=".7"/><stop offset="1" stop-color="#ffe4ae" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path fill="url(#evening)" d="M0 0h400v600H0z"/>
+  <circle cx="202" cy="232" r="82" fill="#f8dca8"/>
+  <path fill="#617b7a" d="M0 316q95-32 195 0t205 0v284H0z"/>
+  <path fill="url(#reflection)" d="M174 310h58l95 290H77z"/>
+  <path fill="none" stroke="#e9b18a" stroke-width="5" opacity=".75" d="M0 376q95 25 195 0t205 0M0 438q95 21 195 0t205 0M0 507q95 18 195 0t205 0"/>
+  <path fill="#283d46" d="M0 550q80-38 169 4t231-11v57H0z"/>
+  <path fill="#283d46" d="M47 289h4v123h-4zm302 0h4v123h-4z"/>
+  <path fill="none" stroke="#283d46" stroke-width="5" d="M24 414h50m229 0h50"/>
+  <path fill="#253b46" d="M142 493q0-34 20-34t20 34l11 56h-62zm76 18q0-23 15-23t15 23l8 38h-47z"/>
+  <circle cx="162" cy="447" r="12" fill="#253b46"/><circle cx="233" cy="480" r="9" fill="#253b46"/>
+  <path fill="none" stroke="#283d46" stroke-width="3" d="M166 550h45m-64 4h108"/>
+  <rect x="295" y="426" width="31" height="22" rx="3" fill="#283d46"/>
+  <circle cx="310" cy="437" r="7" fill="#c6a37e"/>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="desert-sky" x2="0" y2="1"><stop stop-color="#d4b58a"/><stop offset=".6" stop-color="#b87b51"/><stop offset="1" stop-color="#573d36"/></linearGradient>
+  </defs>
+  <path fill="url(#desert-sky)" d="M0 0h400v600H0z"/>
+  <circle cx="200" cy="185" r="91" fill="#f5dfb0" opacity=".84"/>
+  <path fill="#8b5a46" d="M0 368q84-96 198-26 101 62 202-15v273H0z"/>
+  <path fill="#c17e4b" d="M0 430q106-65 203 4t197-49v215H0z"/>
+  <path fill="#e0a664" d="M0 494q123-58 231-4t169-19v129H0z"/>
+  <path fill="#67463e" d="M0 558q100-29 194 0t206-16v58H0z"/>
+  <path fill="#493b37" d="m275 369 24-112 13 112z"/>
+  <path fill="#f4d5a2" opacity=".8" d="M55 317h4v4h-4zm77-88h3v3h-3zm220 36h4v4h-4zm-49-91h3v3h-3z"/>
+  <path fill="none" stroke="#65433c" stroke-width="12" d="M0 540q72-54 143 0t141 0q58-41 116-5"/>
+  <circle cx="211" cy="465" r="10" fill="#302c31"/>
+  <path fill="#302c31" d="M199 478q12-9 24 0l11 48h-47z"/>
+  <path fill="#302c31" d="m197 487-23 25 7 5 25-17m17-13 20 24-7 6-24-16"/>
+  <path fill="#e0a664" d="M185 520h12v38h-12zm22 0h12v38h-12z"/>
+</svg>
