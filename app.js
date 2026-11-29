@@ -223,6 +223,7 @@ function render() {
   document.querySelectorAll(".nav-link").forEach((button) => button.classList.toggle("is-active", button.dataset.view === currentView));
   document.querySelector(".page-shell").classList.toggle("is-year-calendar", currentView === "calendar");
   document.querySelector(".page-shell").classList.toggle("is-film-discovery", currentView === "films");
+  document.querySelector(".cinema-banner").hidden = currentView !== "diary";
   document.querySelector("#filter-row").hidden = currentView !== "diary";
   document.querySelector(".sort-control").hidden = currentView === "calendar";
   document.querySelector("#calendar-view").hidden = currentView !== "calendar";

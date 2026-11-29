@@ -67,6 +67,23 @@ kbd { border: 1px solid var(--line); color: #899087; font: 10px var(--sans); pad
 .add-button { height: 38px; padding: 0 15px; border: 0; background: var(--green); color: white; cursor: pointer; font-size: 12px; font-weight: 600; transition: background .2s, transform .2s; }
 .add-button:hover { background: var(--green-dark); transform: translateY(-1px); }
 .add-button span { margin-right: 5px; font-size: 16px; vertical-align: -1px; }
+.cinema-banner { min-height: 230px; margin: 32px 5.2vw 0; display: grid; grid-template-columns: minmax(300px, 1fr) 260px minmax(170px, .55fr); align-items: stretch; border: 1px solid var(--line); background: #e8eadf; }
+.cinema-banner[hidden] { display: none; }
+.cinema-banner-copy { display: flex; flex-direction: column; justify-content: center; padding: 32px 42px; }
+.cinema-banner-copy .eyebrow { margin-bottom: 8px; color: var(--green); }
+.cinema-banner-copy h2 { max-width: 430px; margin: 0 0 10px; font: 34px/1.08 var(--serif); }
+.cinema-banner-copy > p:not(.eyebrow) { max-width: 420px; margin: 0 0 18px; color: #647068; font-size: 12px; line-height: 1.55; }
+.cinema-banner-action { align-self: flex-start; border: 0; padding: 0; background: transparent; color: var(--green); cursor: pointer; font-size: 11px; font-weight: 800; }
+.cinema-banner-action span { color: var(--coral); margin-left: 5px; }
+.cinema-banner-poster { position: relative; min-height: 230px; border: 0; border-inline: 1px solid rgba(28,40,36,.12); padding: 0; overflow: hidden; background: var(--green); cursor: pointer; color: white; text-align: left; }
+.cinema-banner-poster::after { position: absolute; inset: 45% 0 0; content: ""; background: linear-gradient(transparent, rgba(14,23,18,.82)); }
+.cinema-banner-poster img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.cinema-banner-poster > span { position: absolute; z-index: 1; left: 17px; right: 17px; bottom: 16px; display: grid; gap: 3px; }
+.cinema-banner-poster strong { font: 19px/1.1 var(--serif); }
+.cinema-banner-poster small { color: #dfe5dd; font-size: 8px; }
+.cinema-banner-quote { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 25px; }
+.cinema-banner-quote > span { align-self: flex-start; color: var(--coral); font: 50px/.8 Georgia, serif; }
+.cinema-banner-quote p { margin: 0; font: italic 16px/1.45 Georgia, serif; color: #536158; }
 .page-shell { max-width: 1290px; margin: 0 auto; padding: 57px 34px 80px; display: grid; grid-template-columns: minmax(0, 1fr) 276px; gap: 58px; }
 .page-shell.is-year-calendar { display: block; max-width: 1600px; }
 .page-shell.is-year-calendar .sidebar { display: none; }
@@ -239,6 +256,8 @@ h1 { margin: 0; font: 44px/1.05 var(--serif); letter-spacing: 0; }
 @media (max-width: 940px) {
   .auth-screen { grid-template-columns: minmax(300px, 420px) minmax(250px, 1fr); gap: 40px; padding-inline: 5vw; }
   .topbar { padding: 0 25px; gap: 34px; }
+  .cinema-banner { margin-inline: 25px; grid-template-columns: minmax(280px, 1fr) 220px; }
+  .cinema-banner-quote { display: none; }
   .page-shell { gap: 32px; grid-template-columns: minmax(0, 1fr) 240px; padding-inline: 25px; }
   .year-calendar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .film-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -251,6 +270,12 @@ h1 { margin: 0; font: 44px/1.05 var(--serif); letter-spacing: 0; }
   .auth-wordmark { margin-bottom: 48px; }
   .auth-aside { display: none; }
   .topbar { height: auto; min-height: 65px; padding: 12px 18px; flex-wrap: wrap; gap: 0; }
+  .cinema-banner { min-height: 200px; margin: 18px 18px 0; grid-template-columns: minmax(0, 1fr) 135px; }
+  .cinema-banner-copy { padding: 22px 20px; }
+  .cinema-banner-copy h2 { font-size: 26px; }
+  .cinema-banner-copy > p:not(.eyebrow) { display: none; }
+  .cinema-banner-poster { min-height: 200px; }
+  .cinema-banner-poster strong { font-size: 15px; }
   .wordmark { font-size: 18px; }
   .primary-nav { height: 42px; order: 3; width: 100%; gap: 25px; }
   .top-actions { gap: 8px; }
