@@ -100,17 +100,34 @@ const authSessionKey = "watchnest-session-user-v1";
 const lastUsernameStorageKey = "watchnest-last-username-v1";
 let storageKey = "screenlog-state-v1";
 let state = loadState();
-let currentView = "calendar";
+restoreCatalogFilms();
+let currentView = "diary";
 let currentFilter = "all";
 let searchTerm = "";
 let sortMode = "recent";
 let calendarDate = getLatestWatchedMonth();
+let diaryMode = "book";
+let diaryBookPage = 0;
+let diaryBookDirection = "next";
 let activeFilmId = null;
 let draftRating = 0;
 let toastTimeout;
 let authMode = "login";
+let movieSearchTimeout;
+let movieSearchRequest = 0;
+let watchlistMood = null;
+let watchlistRecommendationId = null;
+
+const watchlistMoods = [
+  { id: "uplifting", label: "I want a lift", genres: ["Animation", "Comedy", "Adventure"] },
+  { id: "thoughtful", label: "Something thoughtful", genres: ["Drama"] },
+  { id: "romantic", label: "A little romance", genres: ["Romance"] },
+  { id: "adventurous", label: "Ready for an adventure", genres: ["Adventure", "Sci-Fi"] },
+  { id: "mysterious", label: "A little mystery", genres: ["Crime"] }
+];
 
 const grid = document.querySelector("#film-grid");
+const diaryBook = document.querySelector("#diary-book-view");
 const emptyState = document.querySelector("#empty-state");
 const dialog = document.querySelector("#film-dialog");
 const dialogContent = document.querySelector("#dialog-content");
@@ -136,6 +153,13 @@ function loadState() {
   return structuredClone(seedState);
 }
 
+function restoreCatalogFilms() {
+  state.catalog = state.catalog && typeof state.catalog === "object" ? state.catalog : {};
+  Object.values(state.catalog).forEach((film) => {
+    if (film?.id && film.title && !films.some((item) => item.id === film.id)) films.push(film);
+  });
+}
+
 function persist() {
   try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { showToast("Your changes could not be saved in this browser."); }
 }
@@ -153,7 +177,7 @@ function formatStars(rating) {
 
 function visibleFilms() {
   let list;
-  if (currentView === "watchlist") list = films.filter((film) => state.watchlist.includes(film.id));
+  if (currentView === "watchlist") list = films.filter((film) => state.watchlist.includes(film.id) && film.id !== watchlistRecommendationId);
   else if (currentView === "films") list = films.filter((film) => !state.watched[film.id] && !state.watchlist.includes(film.id));
   else list = films.filter((film) => state.watched[film.id]);
 
@@ -225,12 +249,20 @@ function render() {
   document.querySelector(".page-shell").classList.toggle("is-film-discovery", currentView === "films");
   document.querySelector(".cinema-banner").hidden = currentView !== "diary";
   document.querySelector("#filter-row").hidden = currentView !== "diary";
+  const diaryModeButton = document.querySelector("#diary-mode-toggle");
+  diaryModeButton.innerHTML = diaryMode === "book"
+    ? 'View entries <span aria-hidden="true">↗</span>'
+    : 'Flip through films <span aria-hidden="true">↗</span>';
   document.querySelector(".sort-control").hidden = currentView === "calendar";
   document.querySelector("#calendar-view").hidden = currentView !== "calendar";
-  grid.hidden = currentView === "calendar";
+  diaryBook.hidden = currentView !== "diary" || diaryMode !== "book";
+  grid.hidden = currentView === "calendar" || (currentView === "diary" && diaryMode === "book");
   const visible = visibleFilms();
   grid.innerHTML = currentView === "films" ? renderFilmCategories(visible) : visible.map(renderCard).join("");
-  emptyState.hidden = currentView === "calendar" || visible.length > 0;
+  emptyState.hidden = currentView === "calendar"
+    || (currentView === "diary" && diaryMode === "book")
+    || (currentView === "watchlist" && Boolean(watchlistRecommendationId))
+    || visible.length > 0;
   if (currentView === "films") {
     emptyState.querySelector("h2").textContent = searchTerm ? "No new films found" : "You're all caught up";
     emptyState.querySelector("p").textContent = searchTerm
@@ -242,6 +274,8 @@ function render() {
     emptyState.querySelector("p").textContent = "Try another search, or add a film to your diary.";
     emptyState.querySelector(".text-action").hidden = false;
   }
+  if (currentView === "diary" && diaryMode === "book") renderMovieBook(visible, diaryBook);
+  renderWatchlistMoodRecommendation();
   document.querySelector("#entry-count").textContent = Object.keys(state.watched).length;
   const monthEntries = Object.values(state.watched).filter((entry) => {
     const [year, month] = (entry.date || "").split("-").map(Number);
@@ -261,6 +295,7 @@ function render() {
 
 function renderCalendar() {
   const year = calendarDate.getFullYear();
+  const calendarGrid = document.querySelector("#calendar-grid");
   const filmsByDay = new Map();
   films.forEach((film) => {
     const entry = state.watched[film.id];
@@ -312,7 +347,48 @@ function renderCalendar() {
       <div class="year-calendar-dates">${weeks.join("")}</div>
     </section>`;
   });
-  document.querySelector("#calendar-grid").innerHTML = months.join("");
+  calendarGrid.innerHTML = months.join("");
+}
+
+function renderMovieBook(bookFilms, bookContainer) {
+  diaryBookPage = Math.min(diaryBookPage, Math.max(bookFilms.length - 1, 0));
+  if (!bookFilms.length) {
+    bookContainer.innerHTML = `<div class="movie-book-empty"><p class="eyebrow">A QUIET PAGE</p><h3>No viewings to show</h3><p>${searchTerm ? "Try another search to find a film in your diary." : "Log a film and it will find a place in your viewing diary."}</p></div>`;
+    return;
+  }
+
+  const film = bookFilms[diaryBookPage];
+  const entry = state.watched[film.id];
+  const dateIsValid = /^\d{4}-\d{2}-\d{2}$/.test(entry.date || "");
+  const watchedDate = dateIsValid
+    ? new Intl.DateTimeFormat("en", { month: "long", day: "numeric", year: "numeric" }).format(new Date(`${entry.date}T12:00:00`))
+    : "Date not set";
+  const rating = entry.rating ? formatStars(entry.rating) : '<span class="rating-empty">Not rated yet</span>';
+  const note = entry.review?.trim() ? `<blockquote class="movie-book-note">“${escapeHtml(entry.review.trim())}”</blockquote>` : '<p class="movie-book-no-note">No note for this viewing.</p>';
+  const pageNumber = String(diaryBookPage + 1).padStart(2, "0");
+  const pageTotal = String(bookFilms.length).padStart(2, "0");
+
+  bookContainer.innerHTML = `<div class="movie-book">
+    <article class="movie-book-page turn-${diaryBookDirection}" aria-label="Viewing ${diaryBookPage + 1} of ${bookFilms.length}" aria-live="polite">
+      <div class="movie-book-photo"><img src="${escapeHtml(film.cover)}" alt="Cover art for ${escapeHtml(film.title)}" /></div>
+      <div class="movie-book-copy">
+        <p class="movie-book-page-label">FILM DIARY <span>${pageNumber} / ${pageTotal}</span></p>
+        <button class="movie-book-title" type="button" data-open-film="${film.id}">${escapeHtml(film.title)}</button>
+        <p class="movie-book-film-meta">${film.year || ""}${film.year && film.director !== "Catalog title" ? " · " : ""}${film.director === "Catalog title" ? "" : escapeHtml(film.director)}</p>
+        <div class="movie-book-details">
+          <div class="movie-book-detail"><span>WATCHED ON</span><time${dateIsValid ? ` datetime="${escapeHtml(entry.date)}"` : ""}>${watchedDate}</time></div>
+          <div class="movie-book-detail"><span>MY RATING</span><strong class="rating-stars">${rating}</strong></div>
+        </div>
+        ${note}
+        <button class="movie-book-edit" type="button" data-open-film="${film.id}">Revisit this entry <span aria-hidden="true">↗</span></button>
+      </div>
+    </article>
+    <nav class="movie-book-controls" aria-label="Movie diary pages">
+      <button class="movie-book-step" type="button" data-diary-book-step="-1" aria-label="Previous movie" aria-keyshortcuts="ArrowLeft" ${diaryBookPage === 0 ? "disabled" : ""}><span aria-hidden="true">←</span> Previous</button>
+      <span class="movie-book-count" aria-live="polite">Page ${diaryBookPage + 1} of ${bookFilms.length}</span>
+      <button class="movie-book-step" type="button" data-diary-book-step="1" aria-label="Next movie" aria-keyshortcuts="ArrowRight" ${diaryBookPage === bookFilms.length - 1 ? "disabled" : ""}>Next <span aria-hidden="true">→</span></button>
+    </nav>
+  </div>`;
 }
 
 function monthEntriesFor(year, month) {
@@ -326,6 +402,65 @@ function renderWatchlistPreview() {
   const preview = films.filter((film) => state.watchlist.includes(film.id)).slice(0, 3);
   const target = document.querySelector("#watchlist-preview");
   target.innerHTML = preview.length ? preview.map((film) => `<div class="preview-row"><img src="${film.cover}" alt="" loading="lazy" /><div class="preview-copy" data-open-film="${film.id}" tabindex="0" role="button" aria-label="Open ${escapeHtml(film.title)} details"><strong>${escapeHtml(film.title)}</strong><span>${film.year} · ${escapeHtml(film.genre)}</span></div><button class="preview-remove" data-toggle-watchlist="${film.id}" aria-label="Remove ${escapeHtml(film.title)} from watchlist">×</button></div>`).join("") : '<p class="card-director">Your watchlist is clear. Add a film for later.</p>';
+}
+
+function chooseWatchlistFilm(moodId) {
+  const mood = watchlistMoods.find((item) => item.id === moodId);
+  if (!mood) return null;
+  const matchingFilms = films.filter((film) => mood.genres.includes(film.genre));
+  const matchingWatchlist = matchingFilms.filter((film) => state.watchlist.includes(film.id) && !state.watched[film.id]);
+  const unwatchedFilms = matchingFilms.filter((film) => !state.watched[film.id]);
+  const choices = matchingWatchlist.length
+    ? matchingWatchlist
+    : unwatchedFilms.length
+      ? unwatchedFilms
+      : matchingFilms;
+  return choices.length ? choices[Math.floor(Math.random() * choices.length)] : null;
+}
+
+function renderWatchlistMoodRecommendation() {
+  const section = document.querySelector("#mood-recommendation");
+  section.hidden = currentView !== "watchlist" || !watchlistMood;
+  if (section.hidden) return;
+
+  const mood = watchlistMoods.find((item) => item.id === watchlistMood);
+  const film = films.find((item) => item.id === watchlistRecommendationId);
+  if (!film) {
+    section.innerHTML = `<div class="mood-recommendation-empty"><p class="eyebrow">YOUR MOOD PICK</p><h2>Nothing in the collection fits that mood just yet.</h2><button class="mood-change-button" type="button" data-start-mood-checkin>Choose another mood</button></div>`;
+    return;
+  }
+
+  const alreadyWatched = Boolean(state.watched[film.id]);
+  const alreadySaved = state.watchlist.includes(film.id);
+  const action = alreadySaved
+    ? `<div class="mood-film-actions"><button class="mood-film-action" type="button" data-open-film="${film.id}">View film <span aria-hidden="true">↗</span></button><button class="mood-film-remove" type="button" data-toggle-watchlist="${film.id}">Remove from watchlist</button></div>`
+    : alreadyWatched
+      ? `<button class="mood-film-action" type="button" data-open-film="${film.id}">Revisit this film <span aria-hidden="true">↗</span></button>`
+      : `<button class="mood-film-action" type="button" data-add-mood-recommendation="${film.id}">＋ Add to watchlist</button>`;
+  section.innerHTML = `<div class="mood-recommendation-art"><img src="${escapeHtml(film.cover)}" alt="Poster for ${escapeHtml(film.title)}" /></div>
+    <div class="mood-recommendation-body">
+      <div class="mood-recommendation-topline"><p class="eyebrow">YOUR MOOD PICK <span>·</span> ${escapeHtml(mood.label)}</p><button class="mood-change-button" type="button" data-start-mood-checkin>Change mood</button></div>
+      <h2>${escapeHtml(film.title)}</h2>
+      <p class="mood-film-meta">${film.year || ""}${film.year ? " · " : ""}${escapeHtml(film.genre)}${film.director && film.director !== "Catalog title" ? ` · ${escapeHtml(film.director)}` : ""}</p>
+      <p class="mood-film-synopsis">${escapeHtml(film.synopsis || "A film picked to fit the mood you shared.")}</p>
+      ${action}
+    </div>`;
+}
+
+function openWatchlistMoodDialog() {
+  activeFilmId = null;
+  dialogContent.innerHTML = `<div class="dialog-hero mood-dialog-hero" style="background:var(--green)"><p class="eyebrow">A QUICK MOOD CHECK-IN</p><h2 id="dialog-title">What are you in the mood for today?</h2></div>
+    <div class="dialog-body">
+      <form class="mood-picker-form" id="watchlist-mood-form">
+        <fieldset class="mood-choice-group">
+          <legend>Pick the feeling you want from a film.</legend>
+          ${watchlistMoods.map((mood) => `<label class="mood-choice"><input type="radio" name="mood" value="${mood.id}" required /><span>${escapeHtml(mood.label)}</span></label>`).join("")}
+        </fieldset>
+        <button class="save-button" type="submit">Find my film <span aria-hidden="true">→</span></button>
+      </form>
+    </div>`;
+  dialog.showModal();
+  dialog.querySelector('input[name="mood"]').focus();
 }
 
 function getRecommendations() {
@@ -375,6 +510,108 @@ function showToast(message) {
   toastTimeout = setTimeout(() => toast.classList.remove("is-visible"), 2200);
 }
 
+function runMovieSearch(query, year) {
+  clearTimeout(movieSearchTimeout);
+  const requestId = ++movieSearchRequest;
+  const status = document.querySelector("#movie-search-status");
+  const results = document.querySelector("#movie-search-results");
+  if (!status || !results) return;
+
+  status.innerHTML = '<span class="movie-search-loading">Searching…</span>';
+  results.innerHTML = "";
+
+  movieSearchTimeout = setTimeout(async () => {
+    if (requestId !== movieSearchRequest) return;
+    try {
+      const normalizedQuery = query.trim().toLocaleLowerCase();
+      const normalizedYear = year.trim();
+      let catalogError = "";
+      let matches = films.filter((film) => {
+        const matchesTitle = !normalizedQuery
+          || `${film.title} ${film.director} ${film.genre}`.toLocaleLowerCase().includes(normalizedQuery);
+        const matchesYear = !normalizedYear || String(film.year) === normalizedYear;
+        return matchesTitle && matchesYear;
+      });
+
+      if (normalizedQuery) {
+        const params = new URLSearchParams({ q: query.trim() });
+        if (normalizedYear) params.set("year", normalizedYear);
+        try {
+          const response = await fetch(`/api/movies/search?${params}`, { headers: { Accept: "application/json" } });
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.error || "The movie catalog is unavailable.");
+          const catalogIds = new Set(matches.map((film) => film.id));
+          payload.results.forEach((movie) => {
+            if (catalogIds.has(movie.id)) return;
+            const duplicateBuiltIn = films.some((film) =>
+              film.title.toLocaleLowerCase() === String(movie.title).toLocaleLowerCase()
+              && (!movie.year || film.year === movie.year));
+            if (duplicateBuiltIn) return;
+            const catalogFilm = {
+              id: movie.id,
+              title: movie.title,
+              year: movie.year || 0,
+              director: "Catalog title",
+              genre: "Film",
+              runtime: 0,
+              cover: movie.poster || "covers/perfect-days.svg",
+              poster: movie.poster,
+              tone: "#465b49",
+              trailer: "",
+              synopsis: "An available title from the full movie catalog. Add it to your personal diary.",
+            };
+            films.push(catalogFilm);
+            catalogIds.add(movie.id);
+            matches.push(catalogFilm);
+          });
+        } catch (error) {
+          if (error.message !== "Failed to fetch") {
+            catalogError = "The full movie catalog is unavailable right now. You can still search and log films from this collection.";
+          } else {
+            throw error;
+          }
+        }
+      }
+
+      if (!matches.length) {
+        if (catalogError) {
+          status.textContent = "Full catalog search unavailable";
+          results.innerHTML = `<p class="movie-search-error">${escapeHtml(catalogError)}</p>`;
+          return;
+        }
+        status.textContent = "No movies found";
+        results.innerHTML = `<p class="movie-search-empty">No matches for${normalizedQuery ? ` “${escapeHtml(query.trim())}”` : " this search"}${normalizedYear ? ` in ${escapeHtml(normalizedYear)}` : ""}. Try another title or year.</p>`;
+        return;
+      }
+
+      status.textContent = catalogError
+        ? `${matches.length} local ${matches.length === 1 ? "match" : "matches"} · full catalog search unavailable`
+        : `${matches.length} ${matches.length === 1 ? "movie" : "movies"} found`;
+      results.innerHTML = `${catalogError ? `<p class="movie-search-error">${escapeHtml(catalogError)}</p>` : ""}${matches.map((film) => {
+        const alreadyInDiary = Boolean(state.watched[film.id]);
+        return `<article class="movie-search-result">
+          ${film.poster === null ? '<span class="movie-search-poster-placeholder" aria-hidden="true">✳</span>' : `<img src="${escapeHtml(film.poster || film.cover)}" alt="${escapeHtml(film.title)} poster" loading="lazy" />`}
+          <div class="movie-search-copy">
+            <h3>${escapeHtml(film.title)}</h3>
+            <p>${film.year || "Year unavailable"}${film.director ? ` · ${escapeHtml(film.director)}` : ""}</p>
+          </div>
+          ${alreadyInDiary
+            ? '<button class="movie-search-add is-added" type="button" disabled aria-label="Already in diary">Already added</button>'
+            : `<button class="movie-search-add" type="button" data-add-search-film="${escapeHtml(film.id)}" aria-label="Add ${escapeHtml(film.title)} to diary">Add to diary</button>`}
+        </article>`;
+      }).join("")}`;
+    } catch (error) {
+      console.error("WatchNest movie search failed:", error);
+      status.textContent = "Search unavailable";
+      results.innerHTML = '<p class="movie-search-error">The full movie catalog is unavailable right now. You can still search and log films from this collection.</p>';
+    }
+  }, normalizedQueryDelay(query));
+}
+
+function normalizedQueryDelay(query) {
+  return query.trim().length ? 220 : 40;
+}
+
 function readAccounts() {
   const stored = localStorage.getItem(accountsStorageKey);
   if (!stored) return {};
@@ -407,6 +644,9 @@ function enterApp(username) {
   }
   storageKey = `screenlog-state-v1:${username}`;
   state = loadState();
+  restoreCatalogFilms();
+  watchlistMood = null;
+  watchlistRecommendationId = null;
   calendarDate = getLatestWatchedMonth();
   document.querySelector("#account-name").textContent = username;
   authScreen.hidden = true;
@@ -482,13 +722,13 @@ function toggleWatchlist(id) {
 function renderFilmDialog(id, mode = "detail") {
   activeFilmId = id;
   const film = films.find((item) => item.id === id);
-  const cast = filmCast[film.id].map((actor) => `<li><a href="${escapeHtml(actorWikipediaUrl(actor))}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(actor)} on Wikipedia in a new tab">${escapeHtml(actor)}</a></li>`).join("");
+  const cast = (filmCast[film.id] || []).map((actor) => `<li><a href="${escapeHtml(actorWikipediaUrl(actor))}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(actor)} on Wikipedia in a new tab">${escapeHtml(actor)}</a></li>`).join("");
   const entry = state.watched[id];
   draftRating = entry?.rating || 0;
   const isLogging = mode === "log";
-  dialogContent.innerHTML = `<div class="dialog-hero" style="background-image:url('${film.cover}')"><p class="eyebrow">${film.year} <span>•</span> ${escapeHtml(film.genre.toUpperCase())}</p><h2 id="dialog-title">${escapeHtml(film.title)}</h2></div>
-    <div class="dialog-body"><div class="film-trailer"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(film.trailer)}?rel=0" title="${escapeHtml(film.title)} trailer" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><div class="film-facts"><span>${escapeHtml(film.director)}</span><span>${film.runtime} min</span><span>${escapeHtml(film.genre)}</span></div><p class="film-summary">${escapeHtml(film.synopsis)}</p>
-    <section class="film-cast" aria-labelledby="film-cast-heading"><h3 id="film-cast-heading">Cast</h3><ul>${cast}</ul></section>
+  dialogContent.innerHTML = `<div class="dialog-hero" style="${film.cover.startsWith("http") ? `background-image:url('${escapeHtml(film.cover)}')` : `background-image:url('${film.cover}')`}"><p class="eyebrow">${film.year ? film.year : "Catalog title"} <span>•</span> ${escapeHtml(film.genre.toUpperCase())}</p><h2 id="dialog-title">${escapeHtml(film.title)}</h2></div>
+    <div class="dialog-body">${film.trailer ? `<div class="film-trailer"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(film.trailer)}?rel=0" title="${escapeHtml(film.title)} trailer" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>` : ""}<div class="film-facts"><span>${escapeHtml(film.director)}</span>${film.runtime ? `<span>${film.runtime} min</span>` : ""}<span>${escapeHtml(film.genre)}</span></div><p class="film-summary">${escapeHtml(film.synopsis)}</p>
+    ${cast ? `<section class="film-cast" aria-labelledby="film-cast-heading"><h3 id="film-cast-heading">Cast</h3><ul>${cast}</ul></section>` : ""}
     <form class="dialog-form" id="film-form">
       ${!isLogging && !entry ? `<div class="wide"><button class="save-button" type="button" id="start-log-button">＋ Log this film</button></div>` : `<label>Watched on<input name="date" type="date" value="${escapeHtml(entry?.date || new Date().toISOString().slice(0, 10))}" /></label>
       <label>Your rating<button class="dialog-rating" type="button" aria-label="Choose a rating from 1 to 5 stars">${[1, 2, 3, 4, 5].map((star) => `<span data-rating="${star}" class="${draftRating >= star ? "is-rated" : ""}">★</span>`).join("")}</button></label>
@@ -499,17 +739,47 @@ function renderFilmDialog(id, mode = "detail") {
 }
 
 function openAddFilmDialog() {
-  const available = films.filter((film) => !state.watched[film.id]);
-  if (!available.length) {
-    showToast("You have logged every film in this collection.");
-    return;
-  }
-  dialogContent.innerHTML = `<div class="dialog-hero" style="background:var(--green);min-height:145px;padding-top:51px"><p class="eyebrow">MAKE IT A MEMORY</p><h2 id="dialog-title">Log a film</h2></div><div class="dialog-body"><form class="dialog-form" id="choose-film-form"><label class="wide">Choose a film<select name="film" required>${available.map((film) => `<option value="${film.id}">${escapeHtml(film.title)} (${film.year})</option>`).join("")}</select></label><div class="dialog-actions"><span></span><button class="save-button" type="submit">Continue →</button></div></form></div>`;
+  dialogContent.innerHTML = `<div class="dialog-hero movie-search-hero" style="background:var(--green);min-height:145px;padding-top:51px"><p class="eyebrow">MAKE IT A MEMORY</p><h2 id="dialog-title">Log a film</h2></div>
+    <div class="dialog-body">
+      <form class="movie-search-form" id="movie-search-form" role="search">
+        <label for="movie-search-input">Search for a movie</label>
+        <div class="movie-search-controls">
+          <input id="movie-search-input" name="query" type="search" autocomplete="off" placeholder="Title, for example Perfect Days" aria-describedby="movie-search-status" />
+          <label class="movie-year-field" for="movie-search-year">Release year
+            <input id="movie-search-year" name="year" type="search" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Any" aria-label="Release year" />
+          </label>
+        </div>
+      </form>
+      <div class="movie-search-status" id="movie-search-status" role="status" aria-live="polite"></div>
+      <div class="movie-search-results" id="movie-search-results" aria-label="Movie search results"></div>
+    </div>`;
   activeFilmId = null;
   dialog.showModal();
+
+  const searchInput = document.querySelector("#movie-search-input");
+  const yearInput = document.querySelector("#movie-search-year");
+  const runSearch = () => runMovieSearch(searchInput.value, yearInput.value);
+  searchInput.addEventListener("input", runSearch);
+  yearInput.addEventListener("input", runSearch);
+  searchInput.focus();
+  runMovieSearch("", "");
 }
 
 document.addEventListener("click", (event) => {
+  const diaryModeButton = event.target.closest("[data-diary-mode]");
+  if (diaryModeButton) {
+    diaryMode = diaryMode === "book" ? "entries" : "book";
+    diaryBookPage = 0;
+    render();
+    return;
+  }
+  const bookStepButton = event.target.closest("[data-diary-book-step]");
+  if (bookStepButton) {
+    diaryBookPage += Number(bookStepButton.dataset.diaryBookStep);
+    diaryBookDirection = Number(bookStepButton.dataset.diaryBookStep) > 0 ? "next" : "previous";
+    render();
+    return;
+  }
   const calendarButton = event.target.closest("[data-calendar-year-offset]");
   if (calendarButton) {
     calendarDate.setFullYear(calendarDate.getFullYear() + Number(calendarButton.dataset.calendarYearOffset));
@@ -518,6 +788,10 @@ document.addEventListener("click", (event) => {
   }
   const viewButton = event.target.closest("[data-view]");
   if (viewButton) {
+    if (viewButton.dataset.view === "watchlist") {
+      openWatchlistMoodDialog();
+      return;
+    }
     currentView = viewButton.dataset.view;
     currentFilter = "all";
     document.querySelectorAll(".filter-chip").forEach((chip) => chip.classList.toggle("is-selected", chip.dataset.filter === "all"));
@@ -527,6 +801,7 @@ document.addEventListener("click", (event) => {
   const filterButton = event.target.closest("[data-filter]");
   if (filterButton) {
     currentFilter = filterButton.dataset.filter;
+    diaryBookPage = 0;
     document.querySelectorAll(".filter-chip").forEach((chip) => chip.classList.toggle("is-selected", chip === filterButton));
     render();
     return;
@@ -537,12 +812,36 @@ document.addEventListener("click", (event) => {
     toggleWatchlist(toggleButton.dataset.toggleWatchlist);
     return;
   }
+  const moodRecommendationButton = event.target.closest("[data-add-mood-recommendation]");
+  if (moodRecommendationButton) {
+    const id = moodRecommendationButton.dataset.addMoodRecommendation;
+    if (!state.watchlist.includes(id)) {
+      state.watchlist.unshift(id);
+      persist();
+      render();
+      showToast(`${films.find((film) => film.id === id).title} added to your watchlist`);
+    }
+    return;
+  }
+  if (event.target.closest("[data-start-mood-checkin]")) {
+    openWatchlistMoodDialog();
+    return;
+  }
   const poster = event.target.closest("[data-open-film]");
   if (poster) renderFilmDialog(poster.dataset.openFilm);
+  const addSearchResult = event.target.closest("[data-add-search-film]");
+  if (addSearchResult) {
+    const id = addSearchResult.dataset.addSearchFilm;
+    if (state.watched[id]) {
+      showToast("This movie is already in your diary");
+      return;
+    }
+    renderFilmDialog(id, "log");
+    return;
+  }
   if (event.target.closest("#add-film-button, #empty-add-button")) openAddFilmDialog();
   if (event.target.closest("#watchlist-shortcut")) {
-    currentView = "watchlist";
-    render();
+    openWatchlistMoodDialog();
   }
   if (event.target.closest("#dialog-close")) dialog.close();
   if (event.target.closest("#start-log-button")) renderFilmDialog(activeFilmId, "log");
@@ -561,6 +860,25 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("submit", (event) => {
+  if (event.target.id === "watchlist-mood-form") {
+    event.preventDefault();
+    const mood = new FormData(event.target).get("mood");
+    const recommendation = chooseWatchlistFilm(mood);
+    watchlistMood = mood;
+    watchlistRecommendationId = recommendation?.id || null;
+    currentView = "watchlist";
+    currentFilter = "all";
+    document.querySelectorAll(".filter-chip").forEach((chip) => chip.classList.toggle("is-selected", chip.dataset.filter === "all"));
+    dialog.close();
+    render();
+    return;
+  }
+  if (event.target.id === "movie-search-form") {
+    event.preventDefault();
+    const formData = new FormData(event.target);
+    runMovieSearch(formData.get("query"), formData.get("year"));
+    return;
+  }
   if (event.target.id === "choose-film-form") {
     event.preventDefault();
     renderFilmDialog(new FormData(event.target).get("film"), "log");
@@ -570,6 +888,8 @@ document.addEventListener("submit", (event) => {
     event.preventDefault();
     const formData = new FormData(event.target);
     const watchedDate = formData.get("date");
+    const film = films.find((item) => item.id === activeFilmId);
+    if (activeFilmId.startsWith("tmdb-")) state.catalog[activeFilmId] = film;
     state.watched[activeFilmId] = { rating: draftRating, date: watchedDate, review: formData.get("review").trim() };
     if (/^\d{4}-\d{2}-\d{2}$/.test(watchedDate)) {
       const [year, month] = watchedDate.split("-").map(Number);
@@ -585,10 +905,12 @@ document.addEventListener("submit", (event) => {
 
 document.querySelector("#search-input").addEventListener("input", (event) => {
   searchTerm = event.target.value.trim();
+  diaryBookPage = 0;
   render();
 });
 document.querySelector("#sort-select").addEventListener("change", (event) => {
   sortMode = event.target.value;
+  diaryBookPage = 0;
   render();
 });
 document.querySelector("#dialog-close").addEventListener("click", () => dialog.close());
@@ -601,6 +923,16 @@ document.querySelector("#sign-out-button").addEventListener("click", () => {
   authScreen.hidden = false;
 });
 document.addEventListener("keydown", (event) => {
+  if (currentView === "diary" && diaryMode === "book" && !dialog.open
+    && !["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName)) {
+    const direction = event.key === "ArrowRight" ? "1" : event.key === "ArrowLeft" ? "-1" : "";
+    const pageButton = direction && document.querySelector(`[data-diary-book-step="${direction}"]:not(:disabled)`);
+    if (pageButton) {
+      event.preventDefault();
+      pageButton.click();
+      return;
+    }
+  }
   if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
     event.preventDefault();
     document.querySelector("#search-input").focus();

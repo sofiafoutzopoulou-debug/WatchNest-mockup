@@ -104,18 +104,23 @@
           <button class="filter-chip is-selected" data-filter="all">All entries <span id="entry-count">6</span></button>
           <button class="filter-chip" data-filter="rated">Rated</button>
           <button class="filter-chip" data-filter="reviewed">With notes</button>
+          <button class="diary-mode-button" id="diary-mode-toggle" type="button" data-diary-mode>View entries <span aria-hidden="true">↗</span></button>
         </div>
+        <section class="diary-book-view" id="diary-book-view" aria-label="Film diary book" hidden></section>
         <section class="calendar-view" id="calendar-view" aria-label="Film diary calendar" hidden>
           <div class="calendar-toolbar">
             <div><p class="eyebrow">YOUR FILM DIARY</p><h2 id="calendar-month-title"></h2></div>
             <div class="calendar-navigation">
-              <button class="icon-button" data-calendar-year-offset="-1" aria-label="Previous year">←</button>
-              <button class="icon-button" data-calendar-year-offset="1" aria-label="Next year">→</button>
+              <div class="calendar-year-navigation">
+                <button class="icon-button" data-calendar-year-offset="-1" aria-label="Previous year">←</button>
+                <button class="icon-button" data-calendar-year-offset="1" aria-label="Next year">→</button>
+              </div>
             </div>
           </div>
           <p class="calendar-summary" id="calendar-summary"></p>
           <div class="year-calendar" id="calendar-grid" aria-labelledby="calendar-month-title"></div>
         </section>
+        <section class="mood-recommendation" id="mood-recommendation" aria-label="Film recommendation for your mood" aria-live="polite" hidden></section>
         <div class="film-grid" id="film-grid"></div>
         <div class="empty-state" id="empty-state" hidden>
           <span class="empty-icon" aria-hidden="true">◌</span>
